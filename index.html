@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>α6400 Navi</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="α6400 Navi">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#111111; --card:#1C1C1E; --card2:#26262A; --text:#F5F5F7; --muted:#9A9AA3;
+  --accent:#FF6B00; --accent-text:#FFFFFF; --border:#333338;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+body.light{
+  --bg:#FFFFFF; --card:#F2F2F4; --card2:#E6E6EA; --text:#111111; --muted:#55555E;
+  --accent:#D35400; --border:#C9C9D1;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+header{position:sticky; top:0; z-index:10; background:var(--bg);
+  padding:calc(var(--sat) + 10px) 16px 8px; display:flex; align-items:center; gap:10px;
+  border-bottom:1px solid var(--border);}
+header h1{font-size:19px; margin:0; flex:1;}
+header h1 .a{color:var(--accent);}
+#themeBtn{background:var(--card); color:var(--text); border:1px solid var(--border);
+  border-radius:999px; padding:9px 14px; font-size:14px; font-weight:700; min-height:44px;}
+main{padding:14px 14px calc(96px + var(--sab)); max-width:640px; margin:0 auto;}
+section.tab{display:none;}
+section.tab.active{display:block;}
+.lens-badge{width:100%; text-align:left; background:var(--card); color:var(--text);
+  border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:14px;
+  font-size:15px; min-height:56px;}
+.lens-badge b{color:var(--accent);}
+.lens-badge .sub{color:var(--muted); font-size:12px; display:block; margin-top:2px;}
+.tiles{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.tile{background:var(--card); border:1px solid var(--border); border-radius:16px; color:var(--text);
+  padding:20px 12px; font-size:17px; font-weight:700; min-height:104px; text-align:center; line-height:1.5;}
+.tile .ic{display:block; font-size:30px; margin-bottom:6px;}
+.tile:active{background:var(--card2);}
+.listbtn{width:100%; text-align:left; background:var(--card); color:var(--text);
+  border:1px solid var(--border); border-radius:14px; padding:17px 16px; margin-bottom:10px;
+  font-size:16px; font-weight:700; min-height:58px;}
+.listbtn:active{background:var(--card2);}
+.card{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px;}
+.card h2{font-size:16px; margin:0 0 12px;}
+.card h2 .a{color:var(--accent);}
+.radio-row{display:flex; align-items:center; gap:10px; padding:13px 4px; font-size:15px; border-bottom:1px solid var(--border);}
+.radio-row:last-child{border-bottom:none;}
+.radio-row input{width:22px; height:22px; accent-color:var(--accent);}
+.addrow{display:flex; gap:8px; margin-top:12px;}
+.addrow input{flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border);
+  border-radius:10px; padding:12px; font-size:15px; min-height:48px;}
+.addrow button{background:var(--accent); color:var(--accent-text); border:none; border-radius:10px;
+  padding:12px 16px; font-weight:700; font-size:15px; min-height:48px;}
+.memo-row{display:grid; grid-template-columns:76px 1fr; gap:10px; align-items:center; margin-bottom:10px;}
+.memo-row label{font-weight:700; font-size:14px;}
+.memo-row input{background:var(--bg); color:var(--text); border:1px solid var(--border);
+  border-radius:10px; padding:11px; font-size:15px; min-height:46px; width:100%;}
+.check-row{display:flex; align-items:center; gap:12px; padding:13px 4px; font-size:16px; border-bottom:1px solid var(--border);}
+.check-row:last-child{border-bottom:none;}
+.check-row input{width:24px; height:24px; accent-color:var(--accent);}
+.check-row.done span{text-decoration:line-through; color:var(--muted);}
+.resetbtn{width:100%; background:var(--card2); color:var(--text); border:1px solid var(--border);
+  border-radius:12px; padding:13px; font-size:15px; font-weight:700; min-height:50px; margin-top:6px;}
+nav#tabbar{position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex;
+  background:var(--card); border-top:1px solid var(--border);
+  padding-bottom:var(--sab);}
+nav#tabbar button{flex:1; background:none; border:none; color:var(--muted);
+  font-size:13px; font-weight:700; padding:10px 4px 8px; min-height:62px;}
+nav#tabbar button .ic{display:block; font-size:22px; margin-bottom:2px;}
+nav#tabbar button.active{color:var(--accent);}
+#overlay{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:30; display:none;}
+#overlay.open{display:block;}
+#sheet{position:fixed; left:0; right:0; bottom:0; z-index:31; background:var(--card);
+  border-radius:20px 20px 0 0; padding:18px 18px calc(18px + var(--sab));
+  max-height:86vh; overflow-y:auto; transform:translateY(100%); transition:transform .22s ease;}
+#sheet.open{transform:translateY(0);}
+#sheet h2{margin:0 0 4px; font-size:20px;}
+#sheet .lensline{color:var(--muted); font-size:13px; margin-bottom:12px;}
+.spec{display:grid; grid-template-columns:118px 1fr; gap:8px 12px; margin:12px 0;}
+.spec dt{color:var(--muted); font-size:13px; padding-top:3px;}
+.spec dd{margin:0; font-size:19px; font-weight:700;}
+.spec dd .mono{color:var(--accent);}
+.tip{background:var(--card2); border-left:4px solid var(--accent); border-radius:8px;
+  padding:12px 14px; font-size:15px; line-height:1.65; margin:12px 0;}
+.note{background:var(--card2); border-radius:8px; padding:12px 14px; font-size:14px; line-height:1.65; margin:12px 0;}
+.note b{color:var(--accent);}
+.closebtn{width:100%; background:var(--accent); color:var(--accent-text); border:none;
+  border-radius:12px; padding:15px; font-size:16px; font-weight:700; min-height:54px; margin-top:10px;}
+.cause{font-size:15px; line-height:1.7;}
+.fix{font-size:16px; line-height:1.75;}
+.fix b{color:var(--accent);}
+.saved{color:var(--muted); font-size:12px; margin-top:8px;}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="a">α</span>6400 Navi</h1>
+  <button id="themeBtn" type="button">☀ 屋外</button>
+</header>
+<main>
+  <section class="tab active" id="tab-scene">
+    <button class="lens-badge" id="lensBadge" type="button"></button>
+    <div class="tiles" id="sceneTiles"></div>
+  </section>
+  <section class="tab" id="tab-rescue">
+    <div id="rescueList"></div>
+  </section>
+  <section class="tab" id="tab-my">
+    <div class="card">
+      <h2><span class="a">装着レンズ</span>の選択</h2>
+      <div id="lensRadios"></div>
+      <div class="addrow">
+        <input id="newLens" type="text" placeholder="レンズ名を追加（例：E 35mm F1.8 OSS）">
+        <button id="addLensBtn" type="button">追加</button>
+      </div>
+      <div class="saved">選択は自動で保存され、シーンの推奨値に反映されます。</div>
+    </div>
+    <div class="card">
+      <h2><span class="a">カスタムボタン</span>＆Fnメモ</h2>
+      <div id="memoForm"></div>
+      <div class="saved">入力は自動で保存されます（この端末のみ）。</div>
+    </div>
+    <div class="card">
+      <h2><span class="a">撮影前</span>クイックチェック</h2>
+      <div id="checkList"></div>
+      <button class="resetbtn" id="resetCheck" type="button">チェックをリセット</button>
+    </div>
+  </section>
+</main>
+<nav id="tabbar">
+  <button type="button" data-tab="scene" class="active"><span class="ic">◎</span>シーン</button>
+  <button type="button" data-tab="rescue"><span class="ic">✚</span>レスキュー</button>
+  <button type="button" data-tab="my"><span class="ic">⚙</span>マイ設定</button>
+</nav>
+<div id="overlay"></div>
+<div id="sheet" role="dialog" aria-modal="true"><div id="sheetBody"></div></div>
+<script>
+'use strict';
+const DEFAULT_LENSES = [
+  { id:'pz1650', name:'E PZ 16-50mm F3.5-5.6 OSS（標準ズーム）', type:'standard' },
+  { id:'sel55210', name:'E 55-210mm F4.5-6.3 OSS（望遠ズーム）', type:'tele' },
+  { id:'generic', name:'標準ズーム / 単焦点（汎用）', type:'standard' }
+];
+const SCENES = [
+  { id:'street', icon:'🌅', title:'早朝・街スナップ',
+    mode:'A（絞り優先）', ss:'1/250〜1/500', f:'F5.6〜F8',
+    focus:'AF-S / ゾーン（またはワイド）', iso:'上限 1600〜3200',
+    tip:'露出補正は −0.3〜−0.7 で空の白飛びを抑える。WBは晴れ5500K固定が目安。',
+    tele:{ ss:'1/500以上', note:'望遠端は手ブレしやすいのでSSの下限を1/500に。開放が暗いためISO上限は3200〜6400まで許容。' } },
+  { id:'bird', icon:'🦆', title:'野鳥・望遠',
+    mode:'S（シャッター優先）または M', ss:'1/1000〜1/2000', f:'開放〜F8',
+    focus:'AF-C / ゾーン〜ワイド（動物瞳AF）', iso:'上限 3200〜6400',
+    tip:'連写Hiで翼の開きを狙う。露出補正 +0.3〜+0.7 で空抜けの黒つぶれを防ぐ。',
+    tele:{ ss:'1/1000以上（飛翔は1/2000）', f:'開放（F6.3）〜F8', iso:'上限 6400 まで許容', note:'望遠端210mmは開放F6.3と暗いため、ISO上限を6400まで上げてSSを確保する。手ブレ補正は「入」。' } },
+  { id:'landscape', icon:'🏙', title:'風景・建築',
+    mode:'A（絞り優先）', ss:'1/125〜1/250', f:'F8〜F11',
+    focus:'AF-S / フレキシブルスポット（手前の主役に）', iso:'上限 800〜1600',
+    tip:'水平を取ってから構図を決める。空が広い日は露出補正 −0.3、WBは曇り6000K・日陰7000Kが目安。',
+    tele:{ ss:'1/500以上', note:'望遠圧縮の風景では手ブレが目立つためSS下限1/500。三脚があればISO100固定で画質優先。' } },
+  { id:'portrait', icon:'👤', title:'人物・ポートレート',
+    mode:'A（絞り優先）', ss:'1/250〜1/500', f:'開放〜F2.8（単焦点）/ F5.6（ズーム）',
+    focus:'AF-C / ワイド（瞳AF）', iso:'上限 1600〜3200',
+    tip:'瞳にピントを合わせ、背景との距離を空けるとボケる。逆光では露出補正 +0.7〜+1.0。',
+    tele:{ ss:'1/500以上', f:'開放（F4.5〜6.3）', note:'望遠端で撮ると背景が圧縮されてボケやすい。被写体との距離を十分に取る。' } },
+  { id:'food', icon:'🍽', title:'料理・テーブルフォト',
+    mode:'A（絞り優先）', ss:'1/60〜1/125', f:'F2.8〜F5.6',
+    focus:'AF-S / フレキシブルスポット（主役の一点に）', iso:'上限 1600〜3200',
+    tip:'窓際の自然光で、露出補正 +0.3〜+0.7 で明るく。WBは電球下で色が転ぶのでオートかカスタムで確認。',
+    tele:{ ss:'1/250以上', note:'望遠ズームの最短撮影距離は約1m。近づけない分、少し引いて撮る。' } },
+  { id:'night', icon:'🌃', title:'夜景・室内（暗所）',
+    mode:'M または A', ss:'1/60〜1/125（手持ち）', f:'開放〜F4',
+    focus:'AF-S / フレキシブルスポット（明るい部分に）', iso:'上限 6400〜12800',
+    tip:'三脚があればISO100・SS長めで画質優先。手持ちは脇を締めて連写し、ブレの少ない1枚を選ぶ。',
+    tele:{ ss:'1/250以上', iso:'上限 12800 まで許容', note:'開放F6.3は暗所に弱いため、ISOを上げてSSを確保する。ノイズよりブレの方が取り返しがつかない。' } }
+];
+const RESCUES = [
+  { title:'被写体がブレた',
+    cause:'シャッタースピードが被写体の動き（または手ブレ）に対して遅すぎる。',
+    fix:'モードダイヤルを <b>S</b> にして、SSを <b>1/500以上</b>（動く被写体は1/1000以上）に上げる。暗くなる分はISOオート上限を上げる。望遠端ではSS下限を「焦点距離×3」程度に。' },
+  { title:'背景がボケない',
+    cause:'絞りが絞りすぎ、被写体と背景の距離が近い、または広角側で撮っている。',
+    fix:'モード <b>A</b> で絞りを <b>開放（最小F値）</b> に。被写体に近づき、背景から離す。望遠側（55-210mmの210mm側）で撮るとボケが強くなる。' },
+  { title:'ピントが奥（背景）に抜ける',
+    cause:'フォーカスエリアが広く、カメラが背景の明るい部分やコントラストの強い部分を選んでいる。',
+    fix:'Fnメニューでフォーカスエリアを <b>フレキシブルスポット</b> に変更し、スポットを被写体に重ねる。人物・動物は <b>瞳AF</b> を「入」に。' },
+  { title:'写真全体が暗すぎる・明るすぎる',
+    cause:'露出補正がずれている、または測光が空や暗部に引っ張られている。',
+    fix:'露出補正ダイヤルを確認（まず <b>±0</b> に戻す）。暗ければ <b>+0.7〜+1.0</b>、明るければ <b>−0.7〜−1.0</b>。逆光の人物は +1.0 前後が目安。' },
+  { title:'画面がザラザラする（ノイズが多い）',
+    cause:'ISO感度が高すぎる。暗所でISOオートが上限まで上がっている。',
+    fix:'FnメニューでISOオート上限を <b>3200以下</b> に下げる。その分、絞りを開けるかSSを落とす（手ブレ補正「入」、脇を締める）。三脚があればISO100固定。' },
+  { title:'色味がおかしい（青っぽい・黄色っぽい）',
+    cause:'ホワイトバランスが光源と合っていない。日陰では青く、電球下では黄色く転ぶ。',
+    fix:'WBを光に合わせて固定する目安：<b>晴れ 5500K / 曇り 6000K / 日陰 7000K</b>。電球下は「電球」かカスタムWB。RAWで撮れば後から直せる。' }
+];
+const MEMO_FIELDS = [
+  { key:'C1', def:'フォーカスエリア切替' },
+  { key:'C2', def:'ISO感度' },
+  { key:'AEL', def:'瞳AF（押している間）' },
+  { key:'中央ボタン', def:'フォーカススタンダード' },
+  { key:'Fn上段', def:'ドライブモード / フォーカスモード / 測光モード' },
+  { key:'Fn下段', def:'ISOオート上限 / WB / DRO・HDR' }
+];
+const CHECKS = ['バッテリー残量（予備も）','SDカード空き容量','露出補正 ±0 を確認','RAW+JPEG 設定を確認','レンズ前面の汚れ・水滴','手ブレ補正「入」'];
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('a6400navi:'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('a6400navi:'+k, JSON.stringify(v)); }catch(e){} }
+};
+let lenses = store.get('lenses', DEFAULT_LENSES);
+let currentLensId = store.get('lensId', 'pz1650');
+let memos = store.get('memos', {});
+let checks = store.get('checks', {});
+MEMO_FIELDS.forEach(f => { if(!(f.key in memos)) memos[f.key] = f.def; });
+function currentLens(){ return lenses.find(l => l.id === currentLensId) || lenses[0]; }
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(light){
+  document.body.classList.toggle('light', light);
+  themeBtn.textContent = light ? '🌙 ダーク' : '☀ 屋外';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#FFFFFF' : '#111111');
+  store.set('light', light);
+}
+themeBtn.addEventListener('click', () => applyTheme(!document.body.classList.contains('light')));
+applyTheme(store.get('light', false));
+document.querySelectorAll('#tabbar button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + btn.dataset.tab));
+    window.scrollTo(0,0);
+  });
+});
+const lensBadge = document.getElementById('lensBadge');
+function renderLensBadge(){
+  const l = currentLens();
+  lensBadge.innerHTML = '装着中レンズ：<b>' + esc(l.name) + '</b><span class="sub">タップで切り替え（マイ設定）</span>';
+}
+lensBadge.addEventListener('click', () => document.querySelector('[data-tab="my"]').click());
+const tiles = document.getElementById('sceneTiles');
+SCENES.forEach(s => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tile';
+  b.innerHTML = '<span class="ic">' + s.icon + '</span>' + esc(s.title);
+  b.addEventListener('click', () => openScene(s));
+  tiles.appendChild(b);
+});
+function openScene(s){
+  const l = currentLens();
+  const v = Object.assign({}, s);
+  let note = '';
+  if(l.type === 'tele' && s.tele){
+    ['ss','f','iso'].forEach(k => { if(s.tele[k]) v[k] = s.tele[k]; });
+    note = s.tele.note || '';
+  }
+  document.getElementById('sheetBody').innerHTML =
+    '<h2>' + s.icon + ' ' + esc(s.title) + '</h2>' +
+    '<div class="lensline">装着レンズ：' + esc(l.name) + '</div>' +
+    '<dl class="spec">' +
+    '<dt>撮影モード</dt><dd>' + esc(v.mode) + '</dd>' +
+    '<dt>シャッター速度</dt><dd><span class="mono">' + esc(v.ss) + '</span></dd>' +
+    '<dt>絞り</dt><dd><span class="mono">' + esc(v.f) + '</span></dd>' +
+    '<dt>フォーカス</dt><dd>' + esc(v.focus) + '</dd>' +
+    '<dt>ISOオート上限</dt><dd><span class="mono">' + esc(v.iso) + '</span></dd>' +
+    '</dl>' +
+    '<div class="tip">' + esc(v.tip) + '</div>' +
+    (note ? '<div class="note"><b>望遠ズーム補正：</b>' + esc(note) + '</div>' : '') +
+    '<button class="closebtn" type="button" onclick="closeSheet()">閉じる</button>';
+  openSheet();
+}
+const rescueList = document.getElementById('rescueList');
+RESCUES.forEach(r => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'listbtn'; b.textContent = r.title;
+  b.addEventListener('click', () => {
+    document.getElementById('sheetBody').innerHTML =
+      '<h2>✚ ' + esc(r.title) + '</h2>' +
+      '<div class="note"><b>原因</b><br><span class="cause">' + esc(r.cause) + '</span></div>' +
+      '<div class="tip"><b>今すぐ変える操作</b><br><span class="fix">' + r.fix + '</span></div>' +
+      '<button class="closebtn" type="button" onclick="closeSheet()">閉じる</button>';
+    openSheet();
+  });
+  rescueList.appendChild(b);
+});
+const overlay = document.getElementById('overlay'), sheet = document.getElementById('sheet');
+function openSheet(){ overlay.classList.add('open'); sheet.classList.add('open'); }
+function closeSheet(){ overlay.classList.remove('open'); sheet.classList.remove('open'); }
+overlay.addEventListener('click', closeSheet);
+const lensRadios = document.getElementById('lensRadios');
+function renderLenses(){
+  lensRadios.innerHTML = '';
+  lenses.forEach(l => {
+    const row = document.createElement('label'); row.className = 'radio-row';
+    const inp = document.createElement('input');
+    inp.type = 'radio'; inp.name = 'lens'; inp.checked = (l.id === currentLensId);
+    inp.addEventListener('change', () => { currentLensId = l.id; store.set('lensId', l.id); renderLensBadge(); });
+    const span = document.createElement('span'); span.textContent = l.name;
+    row.appendChild(inp); row.appendChild(span); lensRadios.appendChild(row);
+  });
+}
+document.getElementById('addLensBtn').addEventListener('click', () => {
+  const inp = document.getElementById('newLens');
+  const name = inp.value.trim(); if(!name) return;
+  const type = /55-210|望遠|tele/i.test(name) ? 'tele' : 'standard';
+  const id = 'lens-' + Date.now();
+  lenses.push({ id, name, type });
+  store.set('lenses', lenses);
+  currentLensId = id; store.set('lensId', id);
+  inp.value = ''; renderLenses(); renderLensBadge();
+});
+const memoForm = document.getElementById('memoForm');
+MEMO_FIELDS.forEach(f => {
+  const row = document.createElement('div'); row.className = 'memo-row';
+  const lab = document.createElement('label'); lab.textContent = f.key;
+  const inp = document.createElement('input'); inp.type = 'text'; inp.value = memos[f.key];
+  inp.addEventListener('input', () => { memos[f.key] = inp.value; store.set('memos', memos); });
+  row.appendChild(lab); row.appendChild(inp); memoForm.appendChild(row);
+});
+const checkList = document.getElementById('checkList');
+function renderChecks(){
+  checkList.innerHTML = '';
+  CHECKS.forEach((c, i) => {
+    const row = document.createElement('label'); row.className = 'check-row' + (checks[i] ? ' done' : '');
+    const inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!checks[i];
+    inp.addEventListener('change', () => { checks[i] = inp.checked; store.set('checks', checks); renderChecks(); });
+    const span = document.createElement('span'); span.textContent = c;
+    row.appendChild(inp); row.appendChild(span); checkList.appendChild(row);
+  });
+}
+document.getElementById('resetCheck').addEventListener('click', () => { checks = {}; store.set('checks', checks); renderChecks(); });
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+renderLenses(); renderLensBadge(); renderChecks();
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
