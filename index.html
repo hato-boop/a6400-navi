@@ -25,15 +25,18 @@ body.light{
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;}
+body{height:100dvh; height:var(--app-h,100dvh); overflow:hidden;}
+#app{display:flex; flex-direction:column; height:100%; position:relative;}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
-header{position:sticky; top:0; z-index:10; background:var(--bg);
+header{flex:0 0 auto; z-index:10; background:var(--bg);
   padding:calc(var(--sat) + 10px) 16px 8px; display:flex; align-items:center; gap:10px;
   border-bottom:1px solid var(--border);}
 header h1{font-size:19px; margin:0; flex:1;}
 header h1 .a{color:var(--accent);}
 #themeBtn{background:var(--card); color:var(--text); border:1px solid var(--border);
   border-radius:999px; padding:9px 14px; font-size:14px; font-weight:700; min-height:44px;}
-main{padding:14px 14px calc(96px + var(--sab)); max-width:640px; margin:0 auto;}
+main{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; width:100%;
+  padding:14px 14px 20px; max-width:640px; margin:0 auto;}
 section.tab{display:none;}
 section.tab.active{display:block;}
 .lens-badge{width:100%; text-align:left; background:var(--card); color:var(--text);
@@ -71,18 +74,18 @@ section.tab.active{display:block;}
 .check-row.done span{text-decoration:line-through; color:var(--muted);}
 .resetbtn{width:100%; background:var(--card2); color:var(--text); border:1px solid var(--border);
   border-radius:12px; padding:13px; font-size:15px; font-weight:700; min-height:50px; margin-top:6px;}
-nav#tabbar{position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex;
+nav#tabbar{flex:0 0 auto; z-index:20; display:flex;
   background:var(--card); border-top:1px solid var(--border);
   padding-bottom:var(--sab);}
 nav#tabbar button{flex:1; background:none; border:none; color:var(--muted);
   font-size:13px; font-weight:700; padding:10px 4px 8px; min-height:62px;}
 nav#tabbar button .ic{display:block; font-size:22px; margin-bottom:2px;}
 nav#tabbar button.active{color:var(--accent);}
-#overlay{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:30; display:none;}
+#overlay{position:absolute; inset:0; background:rgba(0,0,0,.55); z-index:30; display:none;}
 #overlay.open{display:block;}
-#sheet{position:fixed; left:0; right:0; bottom:0; z-index:31; background:var(--card);
+#sheet{position:absolute; left:0; right:0; bottom:0; z-index:31; background:var(--card);
   border-radius:20px 20px 0 0; padding:18px 18px calc(18px + var(--sab));
-  max-height:86vh; overflow-y:auto; transform:translateY(100%); transition:transform .22s ease;}
+  max-height:86%; overflow-y:auto; transform:translateY(100%); transition:transform .22s ease;}
 #sheet.open{transform:translateY(0);}
 #sheet h2{margin:0 0 4px; font-size:20px;}
 #sheet .lensline{color:var(--muted); font-size:13px; margin-bottom:12px;}
@@ -103,6 +106,7 @@ nav#tabbar button.active{color:var(--accent);}
 </style>
 </head>
 <body>
+<div id="app">
 <header>
   <h1><span class="a">α</span>6400 Navi</h1>
   <button id="themeBtn" type="button">☀ 屋外</button>
@@ -144,8 +148,20 @@ nav#tabbar button.active{color:var(--accent);}
 </nav>
 <div id="overlay"></div>
 <div id="sheet" role="dialog" aria-modal="true"><div id="sheetBody"></div></div>
+</div>
 <script>
 'use strict';
+(function(){
+  function setAppH(){
+    var h = window.innerHeight;
+    if (window.navigator.standalone && window.screen && screen.height) h = Math.max(h, screen.height);
+    document.documentElement.style.setProperty('--app-h', h + 'px');
+  }
+  setAppH();
+  window.addEventListener('resize', setAppH);
+  window.addEventListener('orientationchange', function(){ setTimeout(setAppH, 250); });
+  setTimeout(setAppH, 350);
+})();
 const DEFAULT_LENSES = [
   { id:'pz1650', name:'E PZ 16-50mm F3.5-5.6 OSS（標準ズーム）', type:'standard' },
   { id:'sel55210', name:'E 55-210mm F4.5-6.3 OSS（望遠ズーム）', type:'tele' },
