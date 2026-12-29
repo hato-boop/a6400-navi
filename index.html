@@ -120,9 +120,16 @@ nav#tabbar button.active{color:var(--accent);}
 .eng-xs{fill:#B9B9C2; font-size:8px; font-weight:700;}
 .logo{fill:#EDEDF2; font-weight:800; letter-spacing:2px;}
 .hot{cursor:pointer;}
-.hot circle{fill:var(--accent); stroke:var(--bg); stroke-width:2;}
+.hot .badge{fill:var(--accent); fill-opacity:.94; stroke:#fff; stroke-width:2;}
 .hot text{fill:#fff; font-size:11px; font-weight:800; text-anchor:middle; pointer-events:none;}
-.hot.active circle{stroke:var(--text); stroke-width:3;}
+.hot .ring{fill:none; stroke:var(--accent); stroke-width:2.5; opacity:0; pointer-events:none;}
+.hot.active .ring{opacity:1;}
+.hot.active .badge{fill:var(--text); fill-opacity:1;}
+.hot.active text{fill:var(--bg);}
+.leader-g .leader{stroke:var(--muted); stroke-width:1.4; opacity:.7; pointer-events:none;}
+.leader-g .anchor{fill:var(--accent); stroke:#fff; stroke-width:1.2; pointer-events:none;}
+.leader-g.active .leader{stroke:var(--accent); stroke-width:2.4; opacity:1;}
+.leader-g.active .anchor{fill:var(--text);}
 .part-detail{background:var(--card); border:1px solid var(--border); border-left:4px solid var(--accent);
   border-radius:12px; padding:14px 16px; margin-bottom:14px; min-height:76px;}
 .part-detail h3{margin:0 0 6px; font-size:17px;}
@@ -164,7 +171,7 @@ details.op ol,details.op ul{margin:0; padding-left:22px;}
 button,input,summary,.hot{touch-action:manipulation;}
 :focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
 .hot:focus{outline:none;}
-.hot:focus-visible circle{stroke:var(--text); stroke-width:3;}
+.hot:focus-visible .ring{opacity:1;}
 .hot .hit{fill:transparent; stroke:none;}
 .lens-del{margin-left:auto; flex:0 0 auto; background:none; border:1px solid var(--border); color:var(--muted);
   border-radius:999px; width:40px; height:40px; font-size:16px;}
@@ -225,7 +232,7 @@ button,input,summary,.hot{touch-action:manipulation;}
     </div>
     <div class="diagram">
       <div id="diagramBox"></div>
-      <div class="cap">番号をタップすると名称と操作方法が表示されます（実機写真をもとにした図）</div>
+      <div class="cap">番号、または部品そのものをタップすると名称と操作方法が表示されます（実機写真をもとにした図）</div>
     </div>
     <div class="part-detail" id="partDetail">
       <h3>各部の名前と操作</h3>
@@ -599,16 +606,26 @@ const PARTS = {
   mountindex:['マウント指標','マウント上部の白い点。レンズ側の指標と合わせてはめ、時計回りに回して固定する。'],
   grip:['グリップ','右手で握る部分。中にバッテリー（NP-FW50）とSDカードが入っている（蓋は底面）。']
 };
-function hot(x, y, n, id){
+/* spots: [番号マーカーx, y, 部品側の指し先x, y]。マーカーは図の外周・余白に置き、
+   細い引き出し線で部品と結ぶ（指し先が無ければマーカー自体が部品の上） */
+function hot(sp, n, id){
   return '<g class="hot" data-part="' + id + '" role="button" tabindex="0" aria-label="' + esc(PARTS[id][0]) + '">' +
-    '<circle class="hit" cx="' + x + '" cy="' + y + '" r="18"></circle>' +
-    '<circle cx="' + x + '" cy="' + y + '" r="11.5"></circle>' +
-    '<text x="' + x + '" y="' + (y + 4) + '">' + n + '</text></g>';
+    '<circle class="hit" cx="' + sp[0] + '" cy="' + sp[1] + '" r="17"></circle>' +
+    '<circle class="ring" cx="' + sp[0] + '" cy="' + sp[1] + '" r="14.5"></circle>' +
+    '<circle class="badge" cx="' + sp[0] + '" cy="' + sp[1] + '" r="11"></circle>' +
+    '<text x="' + sp[0] + '" y="' + (sp[1] + 4) + '">' + n + '</text></g>';
+}
+function leader(sp, id){
+  if(sp.length < 4) return '';
+  return '<g class="leader-g" data-part="' + id + '">' +
+    '<line class="leader" x1="' + sp[0] + '" y1="' + sp[1] + '" x2="' + sp[2] + '" y2="' + sp[3] + '"></line>' +
+    '<circle class="anchor" cx="' + sp[2] + '" cy="' + sp[3] + '" r="3"></circle></g>';
 }
 const VIEWS = {
   top: {
+    vb:[-6,-6,404,284],
     parts:['mode','flash','hotshoe','mic','evf','c1','power','shutter','reardial'],
-    spots:{ mode:[252,184], flash:[228,146], hotshoe:[144,126], mic:[222,106], evf:[128,238], c1:[322,76], power:[270,72], shutter:[276,106], reardial:[322,138] },
+    spots:{ mode:[272,228,272,195], flash:[229,228,229,184], hotshoe:[173,228,173,184], mic:[258,28,222,120], evf:[89,262,89,248], c1:[382,92,330,98], power:[330,28,292,72], shutter:[382,150,292,94], reardial:[382,214,337,166] },
     shapes:
       '<defs><linearGradient id=\'bodyGrad\' x1=\'0\' y1=\'0\' x2=\'0\' y2=\'1\'><stop offset=\'0\' stop-color=\'#3A3A41\'/><stop offset=\'.5\' stop-color=\'#26262B\'/><stop offset=\'1\' stop-color=\'#1B1B1F\'/></linearGradient><linearGradient id=\'lensGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'0\'><stop offset=\'0\' stop-color=\'#17171B\'/><stop offset=\'.35\' stop-color=\'#3D3D45\'/><stop offset=\'.6\' stop-color=\'#232329\'/><stop offset=\'1\' stop-color=\'#101013\'/></linearGradient><linearGradient id=\'screenGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'1\'><stop offset=\'0\' stop-color=\'#22384E\'/><stop offset=\'.55\' stop-color=\'#10161F\'/><stop offset=\'1\' stop-color=\'#05070A\'/></linearGradient><pattern id=\'leather\' width=\'7\' height=\'7\' patternUnits=\'userSpaceOnUse\'><rect width=\'7\' height=\'7\' fill=\'#232327\'/><circle cx=\'2\' cy=\'2\' r=\'1.1\' fill=\'#34343B\'/><circle cx=\'5.5\' cy=\'5.5\' r=\'1.1\' fill=\'#2E2E35\'/></pattern><pattern id=\'knurl\' width=\'5\' height=\'6\' patternUnits=\'userSpaceOnUse\'><rect width=\'5\' height=\'6\' fill=\'#1E1E23\'/><rect x=\'0\' width=\'2\' height=\'6\' fill=\'#3C3C44\'/></pattern></defs>' +
       '<path d=\'M334 148 q22 8 24 36\' stroke=\'#E86A17\' stroke-width=\'7\' fill=\'none\' stroke-linecap=\'round\'/>' +
@@ -651,11 +668,12 @@ const VIEWS = {
       '<circle cx=\'319\' cy=\'166\' r=\'9\' fill=\'#2B2B30\'/>' +
       '<rect x=\'52\' y=\'198\' width=\'74\' height=\'15\' rx=\'4\' fill=\'#222228\' stroke=\'#45454E\'/>' +
       '<path d=\'M46 213 H132 L140 238 Q140 247 130 247 H48 Q38 247 38 238 Z\' fill=\'#1B1B1F\' stroke=\'#45454E\' stroke-width=\'2\'/>' +
-      '<text class=\'eng-xs\' x=\'180\' y=\'216\'>背面側 ↓</text>'
+      '<text class=\'eng-xs\' x=\'292\' y=\'266\'>背面側 ↓</text>'
   },
   rear: {
+    vb:[-34,-30,428,324],
     parts:['evf','menu','lcd','c2','ael','reardial','fn','wheel','disp','iso','expcomp','drive','playback','del'],
-    spots:{ evf:[112,30], menu:[256,68], lcd:[58,124], c2:[326,218], ael:[314,66], reardial:[270,38], fn:[258,116], wheel:[308,212], disp:[254,144], iso:[328,164], expcomp:[254,214], drive:[236,186], playback:[246,240], del:[296,240] },
+    spots:{ evf:[40,-14,60,24], menu:[190,-14,233,69], lcd:[-18,176,40,176], c2:[378,240,331,227], ael:[378,83,310,83], reardial:[319,-14,319,41], fn:[378,130,296,130], wheel:[282,188], disp:[248,128,270,147], iso:[378,188,343,188], expcomp:[284,278,282,236], drive:[196,278,240,196], playback:[240,278,258,252], del:[328,278,298,252] },
     shapes:
       '<defs><linearGradient id=\'bodyGrad\' x1=\'0\' y1=\'0\' x2=\'0\' y2=\'1\'><stop offset=\'0\' stop-color=\'#3A3A41\'/><stop offset=\'.5\' stop-color=\'#26262B\'/><stop offset=\'1\' stop-color=\'#1B1B1F\'/></linearGradient><linearGradient id=\'lensGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'0\'><stop offset=\'0\' stop-color=\'#17171B\'/><stop offset=\'.35\' stop-color=\'#3D3D45\'/><stop offset=\'.6\' stop-color=\'#232329\'/><stop offset=\'1\' stop-color=\'#101013\'/></linearGradient><linearGradient id=\'screenGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'1\'><stop offset=\'0\' stop-color=\'#22384E\'/><stop offset=\'.55\' stop-color=\'#10161F\'/><stop offset=\'1\' stop-color=\'#05070A\'/></linearGradient><pattern id=\'leather\' width=\'7\' height=\'7\' patternUnits=\'userSpaceOnUse\'><rect width=\'7\' height=\'7\' fill=\'#232327\'/><circle cx=\'2\' cy=\'2\' r=\'1.1\' fill=\'#34343B\'/><circle cx=\'5.5\' cy=\'5.5\' r=\'1.1\' fill=\'#2E2E35\'/></pattern><pattern id=\'knurl\' width=\'5\' height=\'6\' patternUnits=\'userSpaceOnUse\'><rect width=\'5\' height=\'6\' fill=\'#1E1E23\'/><rect x=\'0\' width=\'2\' height=\'6\' fill=\'#3C3C44\'/></pattern></defs>' +
       '<path d=\'M334 120 q22 6 24 30\' stroke=\'#E86A17\' stroke-width=\'7\' fill=\'none\' stroke-linecap=\'round\'/>' +
@@ -698,8 +716,9 @@ const VIEWS = {
       '<text class=\'eng-s\' x=\'312\' y=\'228\'>C2</text>'
   },
   front: {
+    vb:[-20,-24,400,310],
     parts:['flash','aflamp','lens','lensrelease','mountindex','grip'],
-    spots:{ flash:[234,54], aflamp:[318,108], lens:[150,118], lensrelease:[284,178], mountindex:[220,78], grip:[58,186] },
+    spots:{ flash:[205,-8,205,57], aflamp:[364,122,307,122], lens:[200,270,200,236], lensrelease:[364,190,297,178], mountindex:[140,-8,196,83], grip:[-4,186,28,186] },
     shapes:
       '<defs><linearGradient id=\'bodyGrad\' x1=\'0\' y1=\'0\' x2=\'0\' y2=\'1\'><stop offset=\'0\' stop-color=\'#3A3A41\'/><stop offset=\'.5\' stop-color=\'#26262B\'/><stop offset=\'1\' stop-color=\'#1B1B1F\'/></linearGradient><linearGradient id=\'lensGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'0\'><stop offset=\'0\' stop-color=\'#17171B\'/><stop offset=\'.35\' stop-color=\'#3D3D45\'/><stop offset=\'.6\' stop-color=\'#232329\'/><stop offset=\'1\' stop-color=\'#101013\'/></linearGradient><linearGradient id=\'screenGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'1\'><stop offset=\'0\' stop-color=\'#22384E\'/><stop offset=\'.55\' stop-color=\'#10161F\'/><stop offset=\'1\' stop-color=\'#05070A\'/></linearGradient><pattern id=\'leather\' width=\'7\' height=\'7\' patternUnits=\'userSpaceOnUse\'><rect width=\'7\' height=\'7\' fill=\'#232327\'/><circle cx=\'2\' cy=\'2\' r=\'1.1\' fill=\'#34343B\'/><circle cx=\'5.5\' cy=\'5.5\' r=\'1.1\' fill=\'#2E2E35\'/></pattern><pattern id=\'knurl\' width=\'5\' height=\'6\' patternUnits=\'userSpaceOnUse\'><rect width=\'5\' height=\'6\' fill=\'#1E1E23\'/><rect x=\'0\' width=\'2\' height=\'6\' fill=\'#3C3C44\'/></pattern></defs>' +
       '<rect x=\'176\' y=\'58\' width=\'58\' height=\'14\' rx=\'4\' fill=\'#222228\' stroke=\'#45454E\' stroke-width=\'2\'/>' +
@@ -737,19 +756,37 @@ function selectPart(id, fromChip){
   const v = VIEWS[curView];
   const n = v.parts.indexOf(id) + 1;
   partDetail.innerHTML = '<h3><span class="no">' + n + '.</span> ' + esc(PARTS[id][0]) + '</h3><p>' + esc(PARTS[id][1]) + '</p>';
-  diagramBox.querySelectorAll('.hot').forEach(g => g.classList.toggle('active', g.dataset.part === id));
+  diagramBox.querySelectorAll('.hot,.leader-g').forEach(g => g.classList.toggle('active', g.dataset.part === id));
   partChips.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.part === id));
   if(fromChip) partDetail.scrollIntoView({ block:'nearest', behavior:'smooth' });
 }
 function renderView(){
   const v = VIEWS[curView];
-  diagramBox.innerHTML = '<svg viewBox="0 0 360 262" role="img" aria-label="α6400 操作図">' + v.shapes +
-    v.parts.map((id, i) => hot(v.spots[id][0], v.spots[id][1], i + 1, id)).join('') + '</svg>';
+  diagramBox.innerHTML = '<svg viewBox="' + v.vb.join(' ') + '" role="img" aria-label="α6400 操作図">' + v.shapes +
+    v.parts.map(id => leader(v.spots[id], id)).join('') +
+    v.parts.map((id, i) => hot(v.spots[id], i + 1, id)).join('') + '</svg>';
   diagramBox.querySelectorAll('.hot').forEach(g => {
-    g.addEventListener('click', () => selectPart(g.dataset.part));
     g.addEventListener('keydown', e => {
       if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); selectPart(g.dataset.part); }
     });
+  });
+  /* タップは番号マーカー・部品の指し先のうち最も近いものを選ぶ（判定の重なりで誤判定しない） */
+  const svg = diagramBox.querySelector('svg');
+  svg.addEventListener('click', e => {
+    const r = svg.getBoundingClientRect();
+    const scale = Math.min(r.width / v.vb[2], r.height / v.vb[3]);
+    const px = v.vb[0] + (e.clientX - r.left - (r.width - v.vb[2] * scale) / 2) / scale;
+    const py = v.vb[1] + (e.clientY - r.top - (r.height - v.vb[3] * scale) / 2) / scale;
+    let best = null, bestD = 24;
+    v.parts.forEach(id => {
+      const sp = v.spots[id];
+      [[sp[0], sp[1]], sp.length >= 4 ? [sp[2], sp[3]] : null].forEach(pt => {
+        if(!pt) return;
+        const d = Math.hypot(px - pt[0], py - pt[1]);
+        if(d < bestD){ bestD = d; best = id; }
+      });
+    });
+    if(best) selectPart(best);
   });
   partChips.innerHTML = '';
   v.parts.forEach((id, i) => {
