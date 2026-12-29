@@ -29,14 +29,14 @@ body{height:100dvh; height:var(--app-h,100dvh); overflow:hidden;}
 #app{display:flex; flex-direction:column; height:100%; position:relative;}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
 header{flex:0 0 auto; z-index:10; background:var(--bg);
-  padding:calc(var(--sat) + 10px) 16px 8px; display:flex; align-items:center; gap:10px;
+  padding:calc(var(--sat) + 10px) calc(16px + env(safe-area-inset-right,0px)) 8px calc(16px + env(safe-area-inset-left,0px)); display:flex; align-items:center; gap:10px;
   border-bottom:1px solid var(--border);}
 header h1{font-size:19px; margin:0; flex:1;}
 header h1 .a{color:var(--accent);}
 #themeBtn{background:var(--card); color:var(--text); border:1px solid var(--border);
   border-radius:999px; padding:9px 14px; font-size:14px; font-weight:700; min-height:44px;}
 main{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; width:100%;
-  padding:14px 14px 20px; max-width:640px; margin:0 auto;}
+  padding:14px calc(14px + env(safe-area-inset-right,0px)) 20px calc(14px + env(safe-area-inset-left,0px)); max-width:640px; margin:0 auto;}
 section.tab{display:none;}
 section.tab.active{display:block;}
 .lens-badge{width:100%; text-align:left; background:var(--card); color:var(--text);
@@ -60,14 +60,14 @@ section.tab.active{display:block;}
 .radio-row:last-child{border-bottom:none;}
 .radio-row input{width:22px; height:22px; accent-color:var(--accent);}
 .addrow{display:flex; gap:8px; margin-top:12px;}
-.addrow input{flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border);
-  border-radius:10px; padding:12px; font-size:15px; min-height:48px;}
+.addrow input{flex:1; min-width:0; background:var(--bg); color:var(--text); border:1px solid var(--border);
+  border-radius:10px; padding:12px; font-size:16px; min-height:48px;}
 .addrow button{background:var(--accent); color:var(--accent-text); border:none; border-radius:10px;
   padding:12px 16px; font-weight:700; font-size:15px; min-height:48px;}
 .memo-row{display:grid; grid-template-columns:76px 1fr; gap:10px; align-items:center; margin-bottom:10px;}
 .memo-row label{font-weight:700; font-size:14px;}
 .memo-row input{background:var(--bg); color:var(--text); border:1px solid var(--border);
-  border-radius:10px; padding:11px; font-size:15px; min-height:46px; width:100%;}
+  border-radius:10px; padding:11px; font-size:16px; min-height:46px; width:100%;}
 .check-row{display:flex; align-items:center; gap:12px; padding:13px 4px; font-size:16px; border-bottom:1px solid var(--border);}
 .check-row:last-child{border-bottom:none;}
 .check-row input{width:24px; height:24px; accent-color:var(--accent);}
@@ -76,7 +76,7 @@ section.tab.active{display:block;}
   border-radius:12px; padding:13px; font-size:15px; font-weight:700; min-height:50px; margin-top:6px;}
 nav#tabbar{flex:0 0 auto; z-index:20; display:flex;
   background:var(--card); border-top:1px solid var(--border);
-  padding-bottom:var(--sab);}
+  padding-bottom:var(--sab); padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px);}
 nav#tabbar button{flex:1; background:none; border:none; color:var(--muted);
   font-size:13px; font-weight:700; padding:10px 4px 8px; min-height:62px;}
 nav#tabbar button .ic{display:block; font-size:22px; margin-bottom:2px;}
@@ -130,7 +130,7 @@ nav#tabbar button.active{color:var(--accent);}
 .part-detail p{margin:0; font-size:15px; line-height:1.65;}
 .chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
 .chips button{background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:999px;
-  padding:9px 13px; font-size:13px; font-weight:700; min-height:42px;}
+  padding:9px 13px; font-size:13px; font-weight:700; min-height:44px;}
 .chips button.active{background:var(--accent); color:var(--accent-text); border-color:var(--accent);}
 .chips button .no{color:var(--accent);}
 .chips button.active .no{color:var(--accent-text);}
@@ -146,7 +146,7 @@ details.op ol,details.op ul{margin:0; padding-left:22px;}
 .sec-title .a{color:var(--accent);}
 .sec-title:first-child{margin-top:2px;}
 #exStage{position:relative; height:375px; background:var(--card); border:1px solid var(--border);
-  border-radius:16px; overflow:hidden; touch-action:none; perspective:900px; margin-bottom:12px;}
+  border-radius:16px; overflow:hidden; touch-action:pan-y; perspective:900px; margin-bottom:12px;}
 #exScene{position:absolute; left:50%; top:50%; width:170px; height:128px; margin:-64px 0 0 -85px;
   transform-style:preserve-3d;}
 .ex-layer{position:absolute; inset:0; transform-style:preserve-3d; cursor:pointer;}
@@ -161,13 +161,31 @@ details.op ol,details.op ul{margin:0; padding-left:22px;}
 .ex-controls button{background:var(--card); color:var(--text); border:1px solid var(--border);
   border-radius:10px; padding:11px 12px; font-size:14px; font-weight:700; min-height:46px; flex:0 0 auto;}
 .ex-controls input[type=range]{flex:1; accent-color:var(--accent); height:46px; min-width:0;}
+button,input,summary,.hot{touch-action:manipulation;}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+.hot:focus{outline:none;}
+.hot:focus-visible circle{stroke:var(--text); stroke-width:3;}
+.hot .hit{fill:transparent; stroke:none;}
+.lens-del{margin-left:auto; flex:0 0 auto; background:none; border:1px solid var(--border); color:var(--muted);
+  border-radius:999px; width:40px; height:40px; font-size:16px;}
+#sheet .handle{width:44px; height:5px; border-radius:3px; background:var(--border); margin:-6px auto 12px;}
+#sheetClose{position:absolute; top:12px; right:12px; width:44px; height:44px; border-radius:999px;
+  background:var(--card2); color:var(--text); border:1px solid var(--border); font-size:17px; font-weight:700;}
+#toast{position:absolute; left:50%; bottom:calc(84px + var(--sab)); transform:translateX(-50%) translateY(16px);
+  background:var(--card2); color:var(--text); border:1px solid var(--border); border-radius:999px;
+  padding:11px 18px; font-size:14px; font-weight:700; z-index:40; opacity:0; pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease; max-width:92%; text-align:center;}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+@media (prefers-reduced-motion: reduce){
+  #sheet,#toast{transition:none;}
+}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
   <h1><span class="a">α</span>6400 Navi</h1>
-  <button id="themeBtn" type="button">☀ 屋外</button>
+  <button id="themeBtn" type="button" aria-pressed="false" aria-label="屋外（ライト）テーマに切り替え">☀ 屋外</button>
 </header>
 <main>
   <section class="tab active" id="tab-scene">
@@ -182,7 +200,7 @@ details.op ol,details.op ul{margin:0; padding-left:22px;}
       <h2><span class="a">装着レンズ</span>の選択</h2>
       <div id="lensRadios"></div>
       <div class="addrow">
-        <input id="newLens" type="text" placeholder="レンズ名を追加（例：E 35mm F1.8 OSS）">
+        <input id="newLens" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="レンズ名を追加（例：E 35mm F1.8 OSS）">
         <button id="addLensBtn" type="button">追加</button>
       </div>
       <div class="saved">選択は自動で保存され、シーンの推奨値に反映されます。</div>
@@ -200,10 +218,10 @@ details.op ol,details.op ul{margin:0; padding-left:22px;}
   </section>
   <section class="tab" id="tab-guide">
     <h2 class="sec-title"><span class="a">カメラの</span>操作方法</h2>
-    <div class="seg" id="viewSeg" role="tablist">
-      <button type="button" data-view="top" class="active">上面</button>
-      <button type="button" data-view="rear">背面</button>
-      <button type="button" data-view="front">前面</button>
+    <div class="seg" id="viewSeg" role="group" aria-label="図の向き">
+      <button type="button" data-view="top" class="active" aria-pressed="true">上面</button>
+      <button type="button" data-view="rear" aria-pressed="false">背面</button>
+      <button type="button" data-view="front" aria-pressed="false">前面</button>
     </div>
     <div class="diagram">
       <div id="diagramBox"></div>
@@ -245,7 +263,7 @@ details.op ol,details.op ul{margin:0; padding-left:22px;}
     <h2 class="sec-title"><span class="a">分解図</span>（3Dイラスト）</h2>
     <div id="exStage">
       <div id="exScene"></div>
-      <div id="exHint">ドラッグで回転 ／ 部品をタップで説明</div>
+      <div id="exHint">左右ドラッグで回転 ／ 部品をタップで説明</div>
     </div>
     <div class="ex-controls">
       <button type="button" id="exAssemble">組み立て</button>
@@ -259,21 +277,25 @@ details.op ol,details.op ul{margin:0; padding-left:22px;}
     <div class="chips" id="exChips"></div>
   </section>
 </main>
-<nav id="tabbar">
-  <button type="button" data-tab="scene" class="active"><span class="ic">◎</span>シーン</button>
-  <button type="button" data-tab="rescue"><span class="ic">✚</span>レスキュー</button>
-  <button type="button" data-tab="guide"><span class="ic">▣</span>操作・分解図</button>
-  <button type="button" data-tab="my"><span class="ic">⚙</span>マイ設定</button>
+<nav id="tabbar" aria-label="メイン">
+  <button type="button" data-tab="scene" class="active" aria-pressed="true"><span class="ic">◎</span>シーン</button>
+  <button type="button" data-tab="rescue" aria-pressed="false"><span class="ic">✚</span>レスキュー</button>
+  <button type="button" data-tab="guide" aria-pressed="false"><span class="ic">▣</span>操作・分解図</button>
+  <button type="button" data-tab="my" aria-pressed="false"><span class="ic">⚙</span>マイ設定</button>
 </nav>
 <div id="overlay"></div>
-<div id="sheet" role="dialog" aria-modal="true"><div id="sheetBody"></div></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="詳細"><div class="handle"></div><button id="sheetClose" type="button" aria-label="閉じる">✕</button><div id="sheetBody"></div></div>
+<div id="toast" role="status"></div>
 </div>
 <script>
 'use strict';
 (function(){
+  var standalone = window.navigator.standalone ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   function setAppH(){
+    if (!standalone) return; /* ブラウザでは100dvhに任せ、ツールバー伸縮で跳ねさせない */
     var h = window.innerHeight;
-    if (window.navigator.standalone && window.screen && screen.height) h = Math.max(h, screen.height);
+    if (window.screen && screen.height) h = Math.max(h, screen.height);
     document.documentElement.style.setProperty('--app-h', h + 'px');
   }
   setAppH();
@@ -347,32 +369,70 @@ const MEMO_FIELDS = [
   { key:'Fn下段', def:'ISOオート上限 / WB / DRO・HDR' }
 ];
 const CHECKS = ['バッテリー残量（予備も）','SDカード空き容量','露出補正 ±0 を確認','RAW+JPEG 設定を確認','レンズ前面の汚れ・水滴','手ブレ補正「入」'];
+let toastTimer = null, saveWarned = false;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('a6400navi:'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
-  set(k, v){ try{ localStorage.setItem('a6400navi:'+k, JSON.stringify(v)); }catch(e){} }
+  set(k, v){ try{ localStorage.setItem('a6400navi:'+k, JSON.stringify(v)); }
+    catch(e){ if(!saveWarned){ saveWarned = true; toast('保存できませんでした（端末の空き容量をご確認ください）'); } } }
 };
 let lenses = store.get('lenses', DEFAULT_LENSES);
+if(!Array.isArray(lenses) || !lenses.length ||
+   lenses.some(l => !l || typeof l.id !== 'string' || typeof l.name !== 'string')){
+  lenses = DEFAULT_LENSES.slice();
+}
+lenses.forEach(l => { if(l.type !== 'tele') l.type = 'standard'; });
 let currentLensId = store.get('lensId', 'pz1650');
+if(!lenses.some(l => l.id === currentLensId)) currentLensId = lenses[0].id;
 let memos = store.get('memos', {});
+if(!memos || typeof memos !== 'object' || Array.isArray(memos)) memos = {};
 let checks = store.get('checks', {});
-MEMO_FIELDS.forEach(f => { if(!(f.key in memos)) memos[f.key] = f.def; });
+if(!checks || typeof checks !== 'object' || Array.isArray(checks)) checks = {};
+/* 撮影前チェックは日付が変わったら自動でリセット（前日のチェック残り防止） */
+const todayKey = new Date().toDateString();
+if(store.get('checksDate', null) !== todayKey){
+  if(store.get('checksDate', null) !== null) checks = {};
+  store.set('checksDate', todayKey);
+  store.set('checks', checks);
+}
+MEMO_FIELDS.forEach(f => { if(typeof memos[f.key] !== 'string') memos[f.key] = f.def; });
 function currentLens(){ return lenses.find(l => l.id === currentLensId) || lenses[0]; }
 const themeBtn = document.getElementById('themeBtn');
 function applyTheme(light){
   document.body.classList.toggle('light', light);
   themeBtn.textContent = light ? '🌙 ダーク' : '☀ 屋外';
+  themeBtn.setAttribute('aria-pressed', String(light));
+  themeBtn.setAttribute('aria-label', light ? 'ダークテーマに切り替え' : '屋外（ライト）テーマに切り替え');
   document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#FFFFFF' : '#111111');
   store.set('light', light);
 }
 themeBtn.addEventListener('click', () => applyTheme(!document.body.classList.contains('light')));
 applyTheme(store.get('light', false));
-document.querySelectorAll('#tabbar button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('active', b === btn));
-    document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + btn.dataset.tab));
-    window.scrollTo(0,0);
+const mainEl = document.querySelector('main');
+const tabScroll = {};
+let curTab = 'scene';
+function applyTab(name, restoreScroll){
+  tabScroll[curTab] = mainEl.scrollTop;
+  curTab = name;
+  document.querySelectorAll('#tabbar button').forEach(b => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
   });
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  mainEl.scrollTop = restoreScroll ? (tabScroll[name] || 0) : 0;
+  store.set('tab', name);
+}
+document.querySelectorAll('#tabbar button').forEach(btn => {
+  btn.addEventListener('click', () => applyTab(btn.dataset.tab, true));
 });
+const savedTab = store.get('tab', 'scene');
+if(['scene','rescue','guide','my'].includes(savedTab) && savedTab !== 'scene') applyTab(savedTab, false);
 const lensBadge = document.getElementById('lensBadge');
 function renderLensBadge(){
   const l = currentLens();
@@ -425,9 +485,27 @@ RESCUES.forEach(r => {
   rescueList.appendChild(b);
 });
 const overlay = document.getElementById('overlay'), sheet = document.getElementById('sheet');
-function openSheet(){ overlay.classList.add('open'); sheet.classList.add('open'); }
-function closeSheet(){ overlay.classList.remove('open'); sheet.classList.remove('open'); }
+let lastFocus = null;
+function openSheet(){
+  lastFocus = document.activeElement;
+  overlay.classList.add('open'); sheet.classList.add('open');
+  sheet.scrollTop = 0;
+  document.getElementById('sheetClose').focus({ preventScroll:true });
+}
+function closeSheet(){
+  overlay.classList.remove('open'); sheet.classList.remove('open');
+  if(lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll:true });
+}
 overlay.addEventListener('click', closeSheet);
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && sheet.classList.contains('open')) closeSheet();
+});
+let sheetTouchY = null;
+sheet.addEventListener('touchstart', e => { sheetTouchY = sheet.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive:true });
+sheet.addEventListener('touchmove', e => {
+  if(sheetTouchY !== null && e.touches[0].clientY - sheetTouchY > 80){ sheetTouchY = null; closeSheet(); }
+}, { passive:true });
 const lensRadios = document.getElementById('lensRadios');
 function renderLenses(){
   lensRadios.innerHTML = '';
@@ -437,24 +515,44 @@ function renderLenses(){
     inp.type = 'radio'; inp.name = 'lens'; inp.checked = (l.id === currentLensId);
     inp.addEventListener('change', () => { currentLensId = l.id; store.set('lensId', l.id); renderLensBadge(); });
     const span = document.createElement('span'); span.textContent = l.name;
-    row.appendChild(inp); row.appendChild(span); lensRadios.appendChild(row);
+    row.appendChild(inp); row.appendChild(span);
+    if(!DEFAULT_LENSES.some(d => d.id === l.id)){
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'lens-del'; del.textContent = '✕';
+      del.setAttribute('aria-label', l.name + 'を削除');
+      del.addEventListener('click', e => {
+        e.preventDefault();
+        if(!confirm('「' + l.name + '」を削除しますか？')) return;
+        lenses = lenses.filter(x => x.id !== l.id);
+        if(currentLensId === l.id) currentLensId = lenses[0].id;
+        store.set('lenses', lenses); store.set('lensId', currentLensId);
+        renderLenses(); renderLensBadge(); toast('削除しました');
+      });
+      row.appendChild(del);
+    }
+    lensRadios.appendChild(row);
   });
 }
+document.getElementById('newLens').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); document.getElementById('addLensBtn').click(); }
+});
 document.getElementById('addLensBtn').addEventListener('click', () => {
   const inp = document.getElementById('newLens');
   const name = inp.value.trim(); if(!name) return;
-  const type = /55-210|望遠|tele/i.test(name) ? 'tele' : 'standard';
+  if(lenses.some(l => l.name === name)){ toast('同じ名前のレンズが既にあります'); return; }
+  const type = /55-210|70-350|100-400|150-600|200-600|望遠|tele/i.test(name) ? 'tele' : 'standard';
   const id = 'lens-' + Date.now();
   lenses.push({ id, name, type });
   store.set('lenses', lenses);
   currentLensId = id; store.set('lensId', id);
-  inp.value = ''; renderLenses(); renderLensBadge();
+  inp.value = ''; renderLenses(); renderLensBadge(); toast('レンズを追加しました');
 });
 const memoForm = document.getElementById('memoForm');
 MEMO_FIELDS.forEach(f => {
   const row = document.createElement('div'); row.className = 'memo-row';
   const lab = document.createElement('label'); lab.textContent = f.key;
   const inp = document.createElement('input'); inp.type = 'text'; inp.value = memos[f.key];
+  inp.setAttribute('aria-label', f.key + 'の割当メモ'); inp.autocomplete = 'off';
   inp.addEventListener('input', () => { memos[f.key] = inp.value; store.set('memos', memos); });
   row.appendChild(lab); row.appendChild(inp); memoForm.appendChild(row);
 });
@@ -464,7 +562,7 @@ function renderChecks(){
   CHECKS.forEach((c, i) => {
     const row = document.createElement('label'); row.className = 'check-row' + (checks[i] ? ' done' : '');
     const inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!checks[i];
-    inp.addEventListener('change', () => { checks[i] = inp.checked; store.set('checks', checks); renderChecks(); });
+    inp.addEventListener('change', () => { checks[i] = inp.checked; store.set('checks', checks); row.classList.toggle('done', inp.checked); });
     const span = document.createElement('span'); span.textContent = c;
     row.appendChild(inp); row.appendChild(span); checkList.appendChild(row);
   });
@@ -502,14 +600,15 @@ const PARTS = {
   grip:['グリップ','右手で握る部分。中にバッテリー（NP-FW50）とSDカードが入っている（蓋は底面）。']
 };
 function hot(x, y, n, id){
-  return '<g class="hot" data-part="' + id + '" role="button" aria-label="' + esc(PARTS[id][0]) + '">' +
+  return '<g class="hot" data-part="' + id + '" role="button" tabindex="0" aria-label="' + esc(PARTS[id][0]) + '">' +
+    '<circle class="hit" cx="' + x + '" cy="' + y + '" r="18"></circle>' +
     '<circle cx="' + x + '" cy="' + y + '" r="11.5"></circle>' +
     '<text x="' + x + '" y="' + (y + 4) + '">' + n + '</text></g>';
 }
 const VIEWS = {
   top: {
     parts:['mode','flash','hotshoe','mic','evf','c1','power','shutter','reardial'],
-    spots:{ mode:[246,138], flash:[250,126], hotshoe:[144,126], mic:[240,112], evf:[128,238], c1:[322,76], power:[270,72], shutter:[276,106], reardial:[322,138] },
+    spots:{ mode:[252,184], flash:[228,146], hotshoe:[144,126], mic:[222,106], evf:[128,238], c1:[322,76], power:[270,72], shutter:[276,106], reardial:[322,138] },
     shapes:
       '<defs><linearGradient id=\'bodyGrad\' x1=\'0\' y1=\'0\' x2=\'0\' y2=\'1\'><stop offset=\'0\' stop-color=\'#3A3A41\'/><stop offset=\'.5\' stop-color=\'#26262B\'/><stop offset=\'1\' stop-color=\'#1B1B1F\'/></linearGradient><linearGradient id=\'lensGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'0\'><stop offset=\'0\' stop-color=\'#17171B\'/><stop offset=\'.35\' stop-color=\'#3D3D45\'/><stop offset=\'.6\' stop-color=\'#232329\'/><stop offset=\'1\' stop-color=\'#101013\'/></linearGradient><linearGradient id=\'screenGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'1\'><stop offset=\'0\' stop-color=\'#22384E\'/><stop offset=\'.55\' stop-color=\'#10161F\'/><stop offset=\'1\' stop-color=\'#05070A\'/></linearGradient><pattern id=\'leather\' width=\'7\' height=\'7\' patternUnits=\'userSpaceOnUse\'><rect width=\'7\' height=\'7\' fill=\'#232327\'/><circle cx=\'2\' cy=\'2\' r=\'1.1\' fill=\'#34343B\'/><circle cx=\'5.5\' cy=\'5.5\' r=\'1.1\' fill=\'#2E2E35\'/></pattern><pattern id=\'knurl\' width=\'5\' height=\'6\' patternUnits=\'userSpaceOnUse\'><rect width=\'5\' height=\'6\' fill=\'#1E1E23\'/><rect x=\'0\' width=\'2\' height=\'6\' fill=\'#3C3C44\'/></pattern></defs>' +
       '<path d=\'M334 148 q22 8 24 36\' stroke=\'#E86A17\' stroke-width=\'7\' fill=\'none\' stroke-linecap=\'round\'/>' +
@@ -630,37 +729,53 @@ const VIEWS = {
       '<circle cx=\'284\' cy=\'178\' r=\'6\' fill=\'#34343B\'/>'
   }
 };
-let curView = 'top';
+let curView = ['top','rear','front'].includes(store.get('view', 'top')) ? store.get('view', 'top') : 'top';
 const diagramBox = document.getElementById('diagramBox');
 const partDetail = document.getElementById('partDetail');
 const partChips = document.getElementById('partChips');
-function selectPart(id){
+function selectPart(id, fromChip){
   const v = VIEWS[curView];
   const n = v.parts.indexOf(id) + 1;
   partDetail.innerHTML = '<h3><span class="no">' + n + '.</span> ' + esc(PARTS[id][0]) + '</h3><p>' + esc(PARTS[id][1]) + '</p>';
   diagramBox.querySelectorAll('.hot').forEach(g => g.classList.toggle('active', g.dataset.part === id));
   partChips.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.part === id));
+  if(fromChip) partDetail.scrollIntoView({ block:'nearest', behavior:'smooth' });
 }
 function renderView(){
   const v = VIEWS[curView];
   diagramBox.innerHTML = '<svg viewBox="0 0 360 262" role="img" aria-label="α6400 操作図">' + v.shapes +
     v.parts.map((id, i) => hot(v.spots[id][0], v.spots[id][1], i + 1, id)).join('') + '</svg>';
-  diagramBox.querySelectorAll('.hot').forEach(g => g.addEventListener('click', () => selectPart(g.dataset.part)));
+  diagramBox.querySelectorAll('.hot').forEach(g => {
+    g.addEventListener('click', () => selectPart(g.dataset.part));
+    g.addEventListener('keydown', e => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); selectPart(g.dataset.part); }
+    });
+  });
   partChips.innerHTML = '';
   v.parts.forEach((id, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.part = id;
     b.innerHTML = '<span class="no">' + (i + 1) + '</span> ' + esc(PARTS[id][0].split('（')[0]);
-    b.addEventListener('click', () => selectPart(id));
+    b.addEventListener('click', () => selectPart(id, true));
     partChips.appendChild(b);
   });
 }
 document.querySelectorAll('#viewSeg button').forEach(btn => {
   btn.addEventListener('click', () => {
     curView = btn.dataset.view;
-    document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b === btn));
+    store.set('view', curView);
+    document.querySelectorAll('#viewSeg button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
     renderView();
   });
+});
+document.querySelectorAll('#viewSeg button').forEach(b => {
+  const on = b.dataset.view === curView;
+  b.classList.toggle('active', on);
+  b.setAttribute('aria-pressed', String(on));
 });
 renderView();
 /* 分解図（CSS 3D） */
@@ -691,6 +806,8 @@ const exScene = document.getElementById('exScene');
 const exSlider = document.getElementById('exSlider');
 const exDetail = document.getElementById('exDetail');
 const exChips = document.getElementById('exChips');
+const savedEx = store.get('exT', null);
+if(typeof savedEx === 'number' && savedEx >= 0 && savedEx <= 1) exSlider.value = Math.round(savedEx * 100);
 let exT = exSlider.value / 100, exRX = -16, exRY = -26;
 const layerEls = LAYERS.map((L, i) => {
   const d = document.createElement('div');
@@ -701,14 +818,14 @@ const layerEls = LAYERS.map((L, i) => {
   const b = document.createElement('button');
   b.type = 'button'; b.dataset.idx = i;
   b.innerHTML = '<span class="no">' + (i + 1) + '</span> ' + esc(L.name);
-  b.addEventListener('click', () => selectLayer(i));
+  b.addEventListener('click', () => selectLayer(i, true));
   exChips.appendChild(b);
   return d;
 });
 function renderEx(){
-  const gap = 5 + exT * 31;
+  const gap = 5 + exT * 28;
   const n = LAYERS.length;
-  exScene.style.transform = 'rotateX(' + exRX + 'deg) rotateY(' + exRY + 'deg) scale(.94)';
+  exScene.style.transform = 'rotateX(' + exRX + 'deg) rotateY(' + exRY + 'deg) scale(' + (0.98 - exT * 0.16) + ')';
   layerEls.forEach((el, i) => {
     const L = LAYERS[i];
     const z = ((n - 1) / 2 - i) * gap;
@@ -717,20 +834,28 @@ function renderEx(){
     el.style.zIndex = n - i;
   });
 }
-function selectLayer(i){
+function selectLayer(i, fromChip){
   exDetail.innerHTML = '<h3><span class="no">' + (i + 1) + '.</span> ' + esc(LAYERS[i].name) + '</h3><p>' + esc(LAYERS[i].desc) + '</p>';
   layerEls.forEach((el, j) => el.classList.toggle('active', j === i));
   exChips.querySelectorAll('button').forEach((b, j) => b.classList.toggle('active', j === i));
+  if(fromChip) exDetail.scrollIntoView({ block:'nearest', behavior:'smooth' });
 }
-exSlider.addEventListener('input', () => { exT = exSlider.value / 100; renderEx(); });
+exSlider.addEventListener('input', () => { exT = exSlider.value / 100; store.set('exT', exT); renderEx(); });
+let exAnim = 0;
 function animateEx(to){
+  const token = ++exAnim;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    exT = to; exSlider.value = Math.round(to * 100); store.set('exT', exT); renderEx(); return;
+  }
   const from = exT, start = performance.now();
   function step(now){
+    if(token !== exAnim) return;
     const p = Math.min(1, (now - start) / 650);
     exT = from + (to - from) * (1 - Math.pow(1 - p, 3));
     exSlider.value = Math.round(exT * 100);
     renderEx();
     if(p < 1) requestAnimationFrame(step);
+    else store.set('exT', exT);
   }
   requestAnimationFrame(step);
 }
@@ -757,8 +882,14 @@ exStage.addEventListener('pointerup', e => {
   drag = null;
 });
 exStage.addEventListener('pointercancel', () => { drag = null; });
+exStage.addEventListener('lostpointercapture', () => { drag = null; });
 renderEx();
 if('serviceWorker' in navigator){
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(hadController && !reloaded){ reloaded = true; location.reload(); }
+  });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 </script>
