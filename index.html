@@ -111,10 +111,14 @@ nav#tabbar button.active{color:var(--accent);}
 .diagram{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:10px 6px 2px; margin-bottom:12px;}
 .diagram svg{width:100%; height:auto; display:block;}
 .diagram .cap{color:var(--muted); font-size:12px; text-align:center; padding:4px 8px 8px;}
-.cam-body{fill:var(--card2); stroke:var(--border); stroke-width:2;}
-.cam-part{fill:var(--bg); stroke:var(--border); stroke-width:1.5;}
+.cam-body{fill:#2B2B30; stroke:#4A4A52; stroke-width:2;}
+.cam-part{fill:#1B1B1F; stroke:#55555E; stroke-width:1.5;}
 .cam-line{stroke:var(--muted); stroke-width:1.5; fill:none;}
-.cam-text{fill:var(--muted); font-size:11px; font-weight:700;}
+.cam-text{fill:#C9C9D1; font-size:11px; font-weight:700;}
+.eng{fill:#EDEDF2; font-weight:700;}
+.eng-s{fill:#D6D6DE; font-size:10px; font-weight:700;}
+.eng-xs{fill:#B9B9C2; font-size:8px; font-weight:700;}
+.logo{fill:#EDEDF2; font-weight:800; letter-spacing:2px;}
 .hot{cursor:pointer;}
 .hot circle{fill:var(--accent); stroke:var(--bg); stroke-width:2;}
 .hot text{fill:#fff; font-size:11px; font-weight:800; text-anchor:middle; pointer-events:none;}
@@ -141,14 +145,15 @@ details.op ol,details.op ul{margin:0; padding-left:22px;}
 .sec-title{font-size:17px; margin:22px 0 12px;}
 .sec-title .a{color:var(--accent);}
 .sec-title:first-child{margin-top:2px;}
-#exStage{position:relative; height:350px; background:var(--card); border:1px solid var(--border);
+#exStage{position:relative; height:375px; background:var(--card); border:1px solid var(--border);
   border-radius:16px; overflow:hidden; touch-action:none; perspective:900px; margin-bottom:12px;}
 #exScene{position:absolute; left:50%; top:50%; width:170px; height:128px; margin:-64px 0 0 -85px;
   transform-style:preserve-3d;}
 .ex-layer{position:absolute; inset:0; transform-style:preserve-3d; cursor:pointer;}
 .ex-layer svg{width:100%; height:100%; display:block; filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));}
 .ex-layer .tag{position:absolute; left:-4px; bottom:-9px; background:var(--accent); color:#fff;
-  font-size:10px; font-weight:800; border-radius:999px; padding:2px 8px; white-space:nowrap;}
+  font-size:10.5px; font-weight:800; border-radius:999px; padding:3px 9px; white-space:nowrap;
+  border:1.5px solid rgba(255,255,255,.65); box-shadow:0 2px 6px rgba(0,0,0,.45);}
 .ex-layer.active .tag{background:var(--text); color:var(--bg);}
 #exHint{position:absolute; left:0; right:0; bottom:8px; text-align:center; color:var(--muted);
   font-size:12px; pointer-events:none;}
@@ -202,7 +207,7 @@ details.op ol,details.op ul{margin:0; padding-left:22px;}
     </div>
     <div class="diagram">
       <div id="diagramBox"></div>
-      <div class="cap">番号をタップすると名称と操作方法が表示されます（模式図）</div>
+      <div class="cap">番号をタップすると名称と操作方法が表示されます（実機写真をもとにした図）</div>
     </div>
     <div class="part-detail" id="partDetail">
       <h3>各部の名前と操作</h3>
@@ -498,60 +503,131 @@ const PARTS = {
 };
 function hot(x, y, n, id){
   return '<g class="hot" data-part="' + id + '" role="button" aria-label="' + esc(PARTS[id][0]) + '">' +
-    '<circle cx="' + x + '" cy="' + y + '" r="13"></circle>' +
+    '<circle cx="' + x + '" cy="' + y + '" r="11.5"></circle>' +
     '<text x="' + x + '" y="' + (y + 4) + '">' + n + '</text></g>';
 }
 const VIEWS = {
   top: {
     parts:['mode','flash','hotshoe','mic','evf','c1','power','shutter','reardial'],
-    spots:{ mode:[85,125], flash:[182,80], hotshoe:[182,122], mic:[222,72], evf:[64,178], c1:[248,88], power:[292,70], shutter:[292,100], reardial:[316,176] },
+    spots:{ mode:[246,138], flash:[250,126], hotshoe:[144,126], mic:[240,112], evf:[128,238], c1:[322,76], power:[270,72], shutter:[276,106], reardial:[322,138] },
     shapes:
-      '<rect class="cam-body" x="30" y="62" width="300" height="128" rx="18"/>' +
-      '<rect class="cam-body" x="282" y="62" width="48" height="128" rx="16"/>' +
-      '<circle class="cam-part" cx="85" cy="125" r="36"/><circle class="cam-part" cx="85" cy="125" r="24"/>' +
-      '<text class="cam-text" x="62" y="100">A S M</text>' +
-      '<rect class="cam-part" x="150" y="66" width="64" height="26" rx="6"/>' +
-      '<rect class="cam-part" x="160" y="102" width="44" height="40" rx="4"/>' +
-      '<circle class="cam-part" cx="216" cy="72" r="3"/><circle class="cam-part" cx="228" cy="72" r="3"/>' +
-      '<rect class="cam-part" x="38" y="160" width="54" height="36" rx="8"/>' +
-      '<circle class="cam-part" cx="248" cy="88" r="12"/><text class="cam-text" x="240" y="76">C1</text>' +
-      '<path class="cam-line" d="M272 84 A24 24 0 0 1 312 84"/>' +
-      '<circle class="cam-part" cx="292" cy="100" r="15"/>' +
-      '<rect class="cam-part" x="298" y="170" width="36" height="13" rx="4"/>' +
-      '<text class="cam-text" x="140" y="212">背面側</text>'
+      '<defs><linearGradient id=\'bodyGrad\' x1=\'0\' y1=\'0\' x2=\'0\' y2=\'1\'><stop offset=\'0\' stop-color=\'#3A3A41\'/><stop offset=\'.5\' stop-color=\'#26262B\'/><stop offset=\'1\' stop-color=\'#1B1B1F\'/></linearGradient><linearGradient id=\'lensGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'0\'><stop offset=\'0\' stop-color=\'#17171B\'/><stop offset=\'.35\' stop-color=\'#3D3D45\'/><stop offset=\'.6\' stop-color=\'#232329\'/><stop offset=\'1\' stop-color=\'#101013\'/></linearGradient><linearGradient id=\'screenGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'1\'><stop offset=\'0\' stop-color=\'#22384E\'/><stop offset=\'.55\' stop-color=\'#10161F\'/><stop offset=\'1\' stop-color=\'#05070A\'/></linearGradient><pattern id=\'leather\' width=\'7\' height=\'7\' patternUnits=\'userSpaceOnUse\'><rect width=\'7\' height=\'7\' fill=\'#232327\'/><circle cx=\'2\' cy=\'2\' r=\'1.1\' fill=\'#34343B\'/><circle cx=\'5.5\' cy=\'5.5\' r=\'1.1\' fill=\'#2E2E35\'/></pattern><pattern id=\'knurl\' width=\'5\' height=\'6\' patternUnits=\'userSpaceOnUse\'><rect width=\'5\' height=\'6\' fill=\'#1E1E23\'/><rect x=\'0\' width=\'2\' height=\'6\' fill=\'#3C3C44\'/></pattern></defs>' +
+      '<path d=\'M334 148 q22 8 24 36\' stroke=\'#E86A17\' stroke-width=\'7\' fill=\'none\' stroke-linecap=\'round\'/>' +
+      '<rect x=\'108\' y=\'14\' width=\'132\' height=\'106\' rx=\'20\' fill=\'url(#lensGrad)\' stroke=\'#4A4A52\' stroke-width=\'2\'/>' +
+      '<rect x=\'108\' y=\'28\' width=\'132\' height=\'17\' fill=\'url(#knurl)\'/>' +
+      '<rect x=\'108\' y=\'50\' width=\'132\' height=\'11\' fill=\'url(#knurl)\' opacity=\'.75\'/>' +
+      '<rect x=\'108\' y=\'66\' width=\'132\' height=\'3\' fill=\'#0C0C0F\'/>' +
+      '<text class=\'eng-s\' x=\'146\' y=\'96\' text-anchor=\'middle\'>3.5-5.6/16-50</text>' +
+      '<text class=\'eng-xs\' x=\'211\' y=\'96\' text-anchor=\'middle\'>Optical SteadyShot</text>' +
+      '<rect x=\'120\' y=\'110\' width=\'108\' height=\'10\' rx=\'3\' fill=\'#17171B\' stroke=\'#3C3C44\'/>' +
+      '<path d=\'M248 120 L258 86 Q262 68 282 66 L316 66 Q336 68 336 90 L336 120 Z\' fill=\'url(#bodyGrad)\' stroke=\'#4A4A52\' stroke-width=\'2\'/>' +
+      '<path d=\'M274 84 A20 20 0 0 1 310 84\' stroke=\'#8A8A94\' stroke-width=\'4\' fill=\'none\' stroke-linecap=\'round\'/>' +
+      '<circle cx=\'292\' cy=\'94\' r=\'14\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'2\'/>' +
+      '<circle cx=\'292\' cy=\'94\' r=\'8.5\' fill=\'#34343B\' stroke=\'#55555E\'/>' +
+      '<circle cx=\'321\' cy=\'98\' r=\'8.5\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'1.5\'/>' +
+      '<text class=\'eng-xs\' x=\'321\' y=\'101\' text-anchor=\'middle\'>C1</text>' +
+      '<rect x=\'28\' y=\'118\' width=\'308\' height=\'82\' rx=\'14\' fill=\'url(#bodyGrad)\' stroke=\'#4A4A52\' stroke-width=\'2\'/>' +
+      '<text class=\'logo\' x=\'42\' y=\'182\' font-size=\'16\'>α6400</text>' +
+      '<text class=\'eng\' x=\'108\' y=\'182\' font-size=\'14\'>4K</text>' +
+      '<circle cx=\'112\' cy=\'146\' r=\'5\' fill=\'none\' stroke=\'#D6D6DE\' stroke-width=\'1.6\'/><path d=\'M100 146 H124\' stroke=\'#D6D6DE\' stroke-width=\'1.6\'/>' +
+      '<rect x=\'146\' y=\'128\' width=\'54\' height=\'54\' rx=\'5\' fill=\'#17171B\' stroke=\'#55555E\' stroke-width=\'2\'/>' +
+      '<rect x=\'157\' y=\'139\' width=\'32\' height=\'32\' rx=\'3\' fill=\'#26262B\' stroke=\'#3C3C44\'/>' +
+      '<path d=\'M164 163 H182\' stroke=\'#8A8A94\' stroke-width=\'3\' stroke-linecap=\'round\'/>' +
+      '<rect x=\'208\' y=\'128\' width=\'42\' height=\'54\' rx=\'5\' fill=\'#222228\' stroke=\'#45454E\' stroke-width=\'2\'/>' +
+      '<circle cx=\'216\' cy=\'123\' r=\'2.6\' fill=\'#0C0C0F\'/><circle cx=\'228\' cy=\'123\' r=\'2.6\' fill=\'#0C0C0F\'/>' +
+      '<text class=\'eng-s\' x=\'258\' y=\'134\'>ON</text><text class=\'eng-s\' x=\'284\' y=\'134\'>OFF</text>' +
+      '<circle cx=\'272\' cy=\'168\' r=\'25\' fill=\'#17171B\' stroke=\'#6A6A74\' stroke-width=\'2\'/>' +
+      '<circle cx=\'272\' cy=\'168\' r=\'25\' fill=\'none\' stroke=\'#3C3C44\' stroke-width=\'5\' stroke-dasharray=\'2.5 3.5\'/>' +
+      '<text class=\'eng-xs\' x=\'252\' y=\'180\' text-anchor=\'middle\'>P</text>' +
+      '<text class=\'eng-xs\' x=\'251\' y=\'165\' text-anchor=\'middle\'>A</text>' +
+      '<text class=\'eng-xs\' x=\'257\' y=\'152\' text-anchor=\'middle\'>S</text>' +
+      '<text class=\'eng-xs\' x=\'269\' y=\'148\' text-anchor=\'middle\'>M</text>' +
+      '<text class=\'eng-xs\' x=\'284\' y=\'152\' text-anchor=\'middle\'>MR</text>' +
+      '<text class=\'eng-xs\' x=\'292\' y=\'167\' text-anchor=\'middle\'>S&amp;Q</text>' +
+      '<text class=\'eng-xs\' x=\'286\' y=\'181\' text-anchor=\'middle\'>SCN</text>' +
+      '<text x=\'268\' y=\'189\' text-anchor=\'middle\' font-size=\'7\' font-weight=\'800\' fill=\'#37C978\'>AUTO</text>' +
+      '<circle cx=\'272\' cy=\'168\' r=\'4\' fill=\'#34343B\'/>' +
+      '<circle cx=\'319\' cy=\'166\' r=\'17\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'2\'/>' +
+      '<circle cx=\'319\' cy=\'166\' r=\'17\' fill=\'none\' stroke=\'#3C3C44\' stroke-width=\'5\' stroke-dasharray=\'2.5 3.5\'/>' +
+      '<circle cx=\'319\' cy=\'166\' r=\'9\' fill=\'#2B2B30\'/>' +
+      '<rect x=\'52\' y=\'198\' width=\'74\' height=\'15\' rx=\'4\' fill=\'#222228\' stroke=\'#45454E\'/>' +
+      '<path d=\'M46 213 H132 L140 238 Q140 247 130 247 H48 Q38 247 38 238 Z\' fill=\'#1B1B1F\' stroke=\'#45454E\' stroke-width=\'2\'/>' +
+      '<text class=\'eng-xs\' x=\'180\' y=\'216\'>背面側 ↓</text>'
   },
   rear: {
     parts:['evf','menu','lcd','c2','ael','reardial','fn','wheel','disp','iso','expcomp','drive','playback','del'],
-    spots:{ evf:[72,52], menu:[62,108], lcd:[180,140], c2:[302,74], ael:[300,106], reardial:[300,134], fn:[302,162], wheel:[302,202], disp:[302,172], iso:[334,202], expcomp:[302,232], drive:[270,202], playback:[252,240], del:[292,240] },
+    spots:{ evf:[112,30], menu:[256,68], lcd:[58,124], c2:[326,218], ael:[314,66], reardial:[270,38], fn:[258,116], wheel:[308,212], disp:[254,144], iso:[328,164], expcomp:[254,214], drive:[236,186], playback:[246,240], del:[296,240] },
     shapes:
-      '<rect class="cam-body" x="25" y="48" width="312" height="208" rx="16"/>' +
-      '<rect class="cam-part" x="40" y="34" width="64" height="38" rx="9"/><circle class="cam-part" cx="72" cy="53" r="13"/>' +
-      '<circle class="cam-part" cx="62" cy="108" r="14"/><text class="cam-text" x="42" y="136">MENU</text>' +
-      '<rect class="cam-part" x="105" y="82" width="150" height="116" rx="6"/>' +
-      '<rect x="113" y="90" width="134" height="100" rx="4" fill="#16283C"/>' +
-      '<circle class="cam-part" cx="302" cy="74" r="12"/><text class="cam-text" x="316" y="78">C2</text>' +
-      '<rect class="cam-part" x="282" y="96" width="38" height="20" rx="6"/><text class="cam-text" x="288" y="110">AEL</text>' +
-      '<rect class="cam-part" x="280" y="128" width="42" height="13" rx="4"/>' +
-      '<circle class="cam-part" cx="302" cy="162" r="12"/><text class="cam-text" x="296" y="166">Fn</text>' +
-      '<circle class="cam-part" cx="302" cy="202" r="30"/><circle class="cam-part" cx="302" cy="202" r="13"/>' +
-      '<text class="cam-text" x="288" y="180">DISP</text><text class="cam-text" x="322" y="190">ISO</text>' +
-      '<circle class="cam-part" cx="252" cy="240" r="11"/><circle class="cam-part" cx="292" cy="240" r="11"/>' +
-      '<text class="cam-text" x="40" y="240">α6400</text>'
+      '<defs><linearGradient id=\'bodyGrad\' x1=\'0\' y1=\'0\' x2=\'0\' y2=\'1\'><stop offset=\'0\' stop-color=\'#3A3A41\'/><stop offset=\'.5\' stop-color=\'#26262B\'/><stop offset=\'1\' stop-color=\'#1B1B1F\'/></linearGradient><linearGradient id=\'lensGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'0\'><stop offset=\'0\' stop-color=\'#17171B\'/><stop offset=\'.35\' stop-color=\'#3D3D45\'/><stop offset=\'.6\' stop-color=\'#232329\'/><stop offset=\'1\' stop-color=\'#101013\'/></linearGradient><linearGradient id=\'screenGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'1\'><stop offset=\'0\' stop-color=\'#22384E\'/><stop offset=\'.55\' stop-color=\'#10161F\'/><stop offset=\'1\' stop-color=\'#05070A\'/></linearGradient><pattern id=\'leather\' width=\'7\' height=\'7\' patternUnits=\'userSpaceOnUse\'><rect width=\'7\' height=\'7\' fill=\'#232327\'/><circle cx=\'2\' cy=\'2\' r=\'1.1\' fill=\'#34343B\'/><circle cx=\'5.5\' cy=\'5.5\' r=\'1.1\' fill=\'#2E2E35\'/></pattern><pattern id=\'knurl\' width=\'5\' height=\'6\' patternUnits=\'userSpaceOnUse\'><rect width=\'5\' height=\'6\' fill=\'#1E1E23\'/><rect x=\'0\' width=\'2\' height=\'6\' fill=\'#3C3C44\'/></pattern></defs>' +
+      '<path d=\'M334 120 q22 6 24 30\' stroke=\'#E86A17\' stroke-width=\'7\' fill=\'none\' stroke-linecap=\'round\'/>' +
+      '<rect x=\'256\' y=\'42\' width=\'42\' height=\'18\' rx=\'4\' fill=\'url(#knurl)\' stroke=\'#45454E\'/>' +
+      '<rect x=\'304\' y=\'42\' width=\'30\' height=\'18\' rx=\'4\' fill=\'url(#knurl)\' stroke=\'#45454E\'/>' +
+      '<rect x=\'24\' y=\'58\' width=\'312\' height=\'194\' rx=\'15\' fill=\'url(#bodyGrad)\' stroke=\'#4A4A52\' stroke-width=\'2\'/>' +
+      '<rect x=\'316\' y=\'58\' width=\'20\' height=\'194\' rx=\'10\' fill=\'url(#leather)\'/>' +
+      '<rect x=\'28\' y=\'22\' width=\'94\' height=\'68\' rx=\'17\' fill=\'#1B1B1F\' stroke=\'#55555E\' stroke-width=\'2\'/>' +
+      '<rect x=\'43\' y=\'36\' width=\'64\' height=\'40\' rx=\'9\' fill=\'#0A0F0D\' stroke=\'#3C3C44\' stroke-width=\'2\'/>' +
+      '<rect x=\'55\' y=\'42\' width=\'40\' height=\'28\' rx=\'5\' fill=\'#14532D\' opacity=\'.85\'/>' +
+      '<circle cx=\'66\' cy=\'50\' r=\'6\' fill=\'#2E7FA8\' opacity=\'.7\'/>' +
+      '<circle cx=\'131\' cy=\'78\' r=\'9\' fill=\'url(#knurl)\' stroke=\'#55555E\'/>' +
+      '<rect x=\'158\' y=\'70\' width=\'42\' height=\'23\' rx=\'11.5\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'1.5\'/>' +
+      '<text class=\'eng\' x=\'179\' y=\'87\' text-anchor=\'middle\' font-size=\'13\'>⚡</text>' +
+      '<rect x=\'208\' y=\'70\' width=\'50\' height=\'23\' rx=\'11.5\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'1.5\'/>' +
+      '<text class=\'eng\' x=\'233\' y=\'86\' text-anchor=\'middle\' font-size=\'11\'>MENU</text>' +
+      '<text class=\'eng-s\' x=\'288\' y=\'66\' text-anchor=\'middle\'>AF/MF</text>' +
+      '<text class=\'eng-s\' x=\'262\' y=\'104\'>AEL</text>' +
+      '<path d=\'M282 92 L296 84\' stroke=\'#8A8A94\' stroke-width=\'5\' stroke-linecap=\'round\'/>' +
+      '<circle cx=\'298\' cy=\'83\' r=\'11\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'2\'/>' +
+      '<circle cx=\'298\' cy=\'83\' r=\'5.5\' fill=\'#34343B\'/>' +
+      '<text class=\'eng-s\' x=\'310\' y=\'116\'>⊕</text>' +
+      '<rect x=\'40\' y=\'110\' width=\'204\' height=\'132\' rx=\'7\' fill=\'#0B0B0D\' stroke=\'#55555E\' stroke-width=\'2\'/>' +
+      '<rect x=\'47\' y=\'117\' width=\'190\' height=\'118\' rx=\'4\' fill=\'url(#screenGrad)\'/>' +
+      '<path d=\'M47 117 L150 117 L92 235 L47 235 Z\' fill=\'#FFFFFF\' opacity=\'.05\'/>' +
+      '<text class=\'logo\' x=\'142\' y=\'230\' text-anchor=\'middle\' font-size=\'12\'>SONY</text>' +
+      '<circle cx=\'282\' cy=\'130\' r=\'13\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'2\'/>' +
+      '<text class=\'eng\' x=\'282\' y=\'135\' text-anchor=\'middle\' font-size=\'12\'>Fn</text>' +
+      '<text class=\'eng-s\' x=\'282\' y=\'154\' text-anchor=\'middle\'>DISP</text>' +
+      '<circle cx=\'282\' cy=\'188\' r=\'31\' fill=\'#1B1B1F\' stroke=\'#55555E\' stroke-width=\'2\'/>' +
+      '<circle cx=\'282\' cy=\'188\' r=\'29\' fill=\'none\' stroke=\'#3C3C44\' stroke-width=\'6\' stroke-dasharray=\'2.5 3.5\'/>' +
+      '<circle cx=\'282\' cy=\'188\' r=\'14\' fill=\'#26262B\' stroke=\'#45454E\'/>' +
+      '<text class=\'eng-s\' x=\'320\' y=\'192\'>ISO</text>' +
+      '<text class=\'eng-s\' x=\'240\' y=\'192\' text-anchor=\'middle\'>▦</text>' +
+      '<text class=\'eng\' x=\'282\' y=\'232\' text-anchor=\'middle\' font-size=\'13\'>±</text>' +
+      '<circle cx=\'260\' cy=\'240\' r=\'10.5\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'1.5\'/>' +
+      '<text class=\'eng-xs\' x=\'260\' y=\'244\' text-anchor=\'middle\'>▶</text>' +
+      '<circle cx=\'296\' cy=\'240\' r=\'10.5\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'1.5\'/>' +
+      '<text class=\'eng-xs\' x=\'296\' y=\'244\' text-anchor=\'middle\'>🗑</text>' +
+      '<text class=\'eng-s\' x=\'312\' y=\'228\'>C2</text>'
   },
   front: {
     parts:['flash','aflamp','lens','lensrelease','mountindex','grip'],
-    spots:{ flash:[120,80], aflamp:[262,92], lens:[165,140], lensrelease:[254,156], mountindex:[165,66], grip:[306,140] },
+    spots:{ flash:[234,54], aflamp:[318,108], lens:[150,118], lensrelease:[284,178], mountindex:[220,78], grip:[58,186] },
     shapes:
-      '<rect class="cam-body" x="30" y="62" width="300" height="152" rx="16"/>' +
-      '<rect class="cam-body" x="282" y="62" width="48" height="152" rx="16"/>' +
-      '<rect class="cam-part" x="138" y="70" width="72" height="15" rx="5"/>' +
-      '<text class="cam-text" x="46" y="92">α6400</text>' +
-      '<circle class="cam-part" cx="262" cy="92" r="7"/>' +
-      '<circle class="cam-part" cx="165" cy="140" r="74"/><circle class="cam-part" cx="165" cy="140" r="58"/>' +
-      '<circle cx="165" cy="140" r="40" fill="#12303F" stroke="#3E6B7E" stroke-width="2"/>' +
-      '<circle cx="150" cy="124" r="12" fill="#2E7FA8" opacity=".65"/>' +
-      '<circle cx="165" cy="66" r="5" fill="#F5F5F7"/>' +
-      '<circle class="cam-part" cx="254" cy="156" r="13"/>'
+      '<defs><linearGradient id=\'bodyGrad\' x1=\'0\' y1=\'0\' x2=\'0\' y2=\'1\'><stop offset=\'0\' stop-color=\'#3A3A41\'/><stop offset=\'.5\' stop-color=\'#26262B\'/><stop offset=\'1\' stop-color=\'#1B1B1F\'/></linearGradient><linearGradient id=\'lensGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'0\'><stop offset=\'0\' stop-color=\'#17171B\'/><stop offset=\'.35\' stop-color=\'#3D3D45\'/><stop offset=\'.6\' stop-color=\'#232329\'/><stop offset=\'1\' stop-color=\'#101013\'/></linearGradient><linearGradient id=\'screenGrad\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'1\'><stop offset=\'0\' stop-color=\'#22384E\'/><stop offset=\'.55\' stop-color=\'#10161F\'/><stop offset=\'1\' stop-color=\'#05070A\'/></linearGradient><pattern id=\'leather\' width=\'7\' height=\'7\' patternUnits=\'userSpaceOnUse\'><rect width=\'7\' height=\'7\' fill=\'#232327\'/><circle cx=\'2\' cy=\'2\' r=\'1.1\' fill=\'#34343B\'/><circle cx=\'5.5\' cy=\'5.5\' r=\'1.1\' fill=\'#2E2E35\'/></pattern><pattern id=\'knurl\' width=\'5\' height=\'6\' patternUnits=\'userSpaceOnUse\'><rect width=\'5\' height=\'6\' fill=\'#1E1E23\'/><rect x=\'0\' width=\'2\' height=\'6\' fill=\'#3C3C44\'/></pattern></defs>' +
+      '<rect x=\'176\' y=\'58\' width=\'58\' height=\'14\' rx=\'4\' fill=\'#222228\' stroke=\'#45454E\' stroke-width=\'2\'/>' +
+      '<path d=\'M56 76 A22 22 0 0 1 96 76\' stroke=\'#8A8A94\' stroke-width=\'4\' fill=\'none\' stroke-linecap=\'round\'/>' +
+      '<circle cx=\'76\' cy=\'68\' r=\'14\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'2\'/>' +
+      '<circle cx=\'76\' cy=\'68\' r=\'8.5\' fill=\'#34343B\' stroke=\'#55555E\'/>' +
+      '<rect x=\'28\' y=\'72\' width=\'304\' height=\'160\' rx=\'15\' fill=\'url(#bodyGrad)\' stroke=\'#4A4A52\' stroke-width=\'2\'/>' +
+      '<path d=\'M28 87 Q28 72 43 72 L104 72 L104 232 L43 232 Q28 232 28 217 Z\' fill=\'url(#leather)\'/>' +
+      '<ellipse cx=\'46\' cy=\'92\' rx=\'11\' ry=\'7.5\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'1.5\'/>' +
+      '<text class=\'eng-xs\' x=\'46\' y=\'95\' text-anchor=\'middle\'>C1</text>' +
+      '<text class=\'logo\' x=\'122\' y=\'100\' font-size=\'17\'>SONY</text>' +
+      '<text class=\'logo\' x=\'300\' y=\'102\' font-size=\'19\'>α</text>' +
+      '<circle cx=\'300\' cy=\'122\' r=\'6\' fill=\'#5E1A1A\' stroke=\'#8A4A4A\' stroke-width=\'1.5\'/>' +
+      '<circle cx=\'200\' cy=\'164\' r=\'71\' fill=\'url(#lensGrad)\' stroke=\'#55555E\' stroke-width=\'2\'/>' +
+      '<circle cx=\'200\' cy=\'164\' r=\'68\' fill=\'none\' stroke=\'#3C3C44\' stroke-width=\'6\' stroke-dasharray=\'2.5 3.5\'/>' +
+      '<circle cx=\'200\' cy=\'164\' r=\'59\' fill=\'#141418\' stroke=\'#3C3C44\' stroke-width=\'2\'/>' +
+      '<path id=\'lensArc\' d=\'M152 164 A48 48 0 0 1 248 164\' fill=\'none\'/>' +
+      '<text class=\'eng-s\' font-size=\'10.5\'><textPath href=\'#lensArc\' startOffset=\'50%\' text-anchor=\'middle\'>E 3.5-5.6/PZ 16-50 OSS</textPath></text>' +
+      '<circle cx=\'200\' cy=\'164\' r=\'41\' fill=\'#1B1B1F\' stroke=\'#34343B\' stroke-width=\'2\'/>' +
+      '<rect x=\'172\' y=\'140\' width=\'56\' height=\'13\' rx=\'6\' fill=\'#26262B\'/>' +
+      '<rect x=\'172\' y=\'176\' width=\'56\' height=\'13\' rx=\'6\' fill=\'#26262B\'/>' +
+      '<text x=\'200\' y=\'169\' text-anchor=\'middle\' font-size=\'12\' font-weight=\'800\' letter-spacing=\'2\' fill=\'#4A4A52\'>SONY</text>' +
+      '<text class=\'eng-xs\' x=\'156\' y=\'210\' transform=\'rotate(-38 156 210)\'>φ40.5</text>' +
+      '<text class=\'eng-xs\' x=\'246\' y=\'196\' transform=\'rotate(52 246 196)\'>0.25m/0.82ft</text>' +
+      '<circle cx=\'200\' cy=\'86\' r=\'4.5\' fill=\'#F5F5F7\'/>' +
+      '<circle cx=\'284\' cy=\'178\' r=\'12\' fill=\'#1B1B1F\' stroke=\'#6A6A74\' stroke-width=\'2\'/>' +
+      '<circle cx=\'284\' cy=\'178\' r=\'6\' fill=\'#34343B\'/>'
   }
 };
 let curView = 'top';
@@ -567,7 +643,7 @@ function selectPart(id){
 }
 function renderView(){
   const v = VIEWS[curView];
-  diagramBox.innerHTML = '<svg viewBox="0 0 360 262" role="img" aria-label="α6400 模式図">' + v.shapes +
+  diagramBox.innerHTML = '<svg viewBox="0 0 360 262" role="img" aria-label="α6400 操作図">' + v.shapes +
     v.parts.map((id, i) => hot(v.spots[id][0], v.spots[id][1], i + 1, id)).join('') + '</svg>';
   diagramBox.querySelectorAll('.hot').forEach(g => g.addEventListener('click', () => selectPart(g.dataset.part)));
   partChips.innerHTML = '';
@@ -590,9 +666,9 @@ renderView();
 /* 分解図（CSS 3D） */
 const LAYERS = [
   { name:'レンズ', desc:'E PZ 16-50mm F3.5-5.6 OSS。光を集めてセンサーへ届ける。電動ズームで、電源OFF時は鏡筒が縮む。',
-    svg:'<circle cx="85" cy="64" r="54" fill="#26262A" stroke="#55555E" stroke-width="2"/><circle cx="85" cy="64" r="44" fill="#1C1C1E" stroke="#FF6B00" stroke-width="2"/><circle cx="85" cy="64" r="30" fill="#12303F" stroke="#3E6B7E" stroke-width="2"/><circle cx="73" cy="52" r="10" fill="#2E7FA8" opacity=".7"/>' },
+    svg:'<circle cx="85" cy="64" r="55" fill="#1B1B1F" stroke="#55555E" stroke-width="2"/><circle cx="85" cy="64" r="52" fill="none" stroke="#3C3C44" stroke-width="7" stroke-dasharray="2.5 3.5"/><circle cx="85" cy="64" r="45" fill="#141418" stroke="#FF6B00" stroke-width="2"/><path id="exArc" d="M48 64 A37 37 0 0 1 122 64" fill="none"/><text fill="#D6D6DE" font-size="8.5" font-weight="700"><textPath href="#exArc" startOffset="50%" text-anchor="middle">E 3.5-5.6/PZ 16-50 OSS</textPath></text><circle cx="85" cy="68" r="27" fill="#12303F" stroke="#3E6B7E" stroke-width="2"/><circle cx="74" cy="57" r="9" fill="#2E7FA8" opacity=".7"/><text x="85" y="112" text-anchor="middle" fill="#B9B9C2" font-size="7.5" font-weight="700">POWER ZOOM  W—T</text>' },
   { name:'マウント', desc:'Eマウント（金属製）。レンズとボディの接点で、絞り・AF・手ブレ補正の信号と電力をやり取りする。',
-    svg:'<circle cx="85" cy="64" r="50" fill="none" stroke="#B9B9C2" stroke-width="11"/><circle cx="85" cy="64" r="43" fill="#111114" opacity=".55"/><circle cx="85" cy="14" r="4" fill="#F5F5F7"/><rect x="62" y="104" width="46" height="7" rx="2" fill="#C9A227"/>' },
+    svg:'<circle cx="85" cy="64" r="50" fill="none" stroke="#B9B9C2" stroke-width="11"/><circle cx="85" cy="64" r="50" fill="none" stroke="#8A8A94" stroke-width="11" stroke-dasharray="3 6" opacity=".5"/><circle cx="85" cy="64" r="43" fill="#111114" opacity=".55"/><circle cx="85" cy="14" r="4.5" fill="#F5F5F7"/><rect x="60" y="103" width="50" height="8" rx="2" fill="#C9A227"/><text x="85" y="124" text-anchor="middle" fill="#B9B9C2" font-size="8" font-weight="700">E-mount</text>' },
   { name:'シャッター', desc:'フォーカルプレーンシャッター。幕が開く時間（シャッター速度）で光の量を決める。最高1/4000秒。電子シャッター併用で静音撮影もできる。',
     svg:'<rect x="33" y="22" width="104" height="84" rx="6" fill="#1C1C1E" stroke="#55555E" stroke-width="2"/><path d="M33 40 L137 40 M33 58 L137 58 M33 76 L137 76 M33 94 L137 94" stroke="#3A3A40" stroke-width="7"/>' },
   { name:'イメージセンサー', desc:'APS-C（23.5×15.6mm）約2420万画素CMOS。光を電気信号に変える心臓部。像面位相差AFのセンサーもここに内蔵され、瞳AFや追従を支える。',
@@ -600,15 +676,15 @@ const LAYERS = [
   { name:'基板・BIONZ X', desc:'画像処理エンジンBIONZ Xを載せたメイン基板。センサーの信号を写真に仕上げ、AF演算やノイズ処理、4K動画処理も担う。',
     svg:'<rect x="26" y="24" width="118" height="80" rx="6" fill="#14532D" stroke="#1F7A44" stroke-width="2"/><path d="M34 44 H70 M34 84 H96 M110 34 V70" stroke="#C9A227" stroke-width="2" fill="none"/><rect x="66" y="46" width="38" height="38" rx="3" fill="#111114" stroke="#55555E"/><text x="85" y="68" fill="#F5F5F7" font-size="9" font-weight="700" text-anchor="middle">BIONZ X</text><rect x="38" y="52" width="18" height="12" fill="#111114"/><rect x="112" y="78" width="20" height="12" fill="#111114"/>' },
   { name:'ボディ', desc:'マグネシウム合金の外装。防塵・防滴に配慮した作りで、グリップの中にバッテリーとSDカードが収まる。',
-    svg:'<rect x="16" y="26" width="128" height="84" rx="14" fill="#26262A" stroke="#55555E" stroke-width="2"/><rect x="118" y="26" width="36" height="84" rx="14" fill="#1C1C1E" stroke="#55555E" stroke-width="2"/><circle cx="42" cy="40" r="11" fill="#111114" stroke="#55555E"/><circle cx="132" cy="40" r="7" fill="#111114" stroke="#55555E"/>' },
+    svg:'<rect x="16" y="30" width="128" height="84" rx="14" fill="#26262A" stroke="#55555E" stroke-width="2"/><path d="M110 30 L144 30 Q154 30 154 44 L154 100 Q154 114 140 114 L110 114 Z" fill="#1B1B1F" stroke="#55555E" stroke-width="2"/><rect x="24" y="16" width="42" height="20" rx="7" fill="#1B1B1F" stroke="#55555E" stroke-width="2"/><circle cx="45" cy="26" r="7" fill="#12303F" stroke="#3E6B7E" stroke-width="2"/><text x="26" y="106" fill="#EDEDF2" font-size="11" font-weight="800">α6400</text><circle cx="132" cy="44" r="7" fill="#111114" stroke="#8A8A94" stroke-width="2"/><circle cx="96" cy="44" r="9" fill="none" stroke="#8A8A94" stroke-width="2"/>' },
   { name:'EVF', desc:'0.39型 約236万ドットの電子ビューファインダー。露出や色味を撮影前にそのまま確認できる。アイセンサーで液晶と自動切替。',
-    svg:'<rect x="34" y="36" width="70" height="52" rx="10" fill="#26262A" stroke="#55555E" stroke-width="2"/><circle cx="69" cy="62" r="17" fill="#12303F" stroke="#3E6B7E" stroke-width="3"/><circle cx="63" cy="56" r="5" fill="#2E7FA8" opacity=".8"/><rect x="104" y="52" width="26" height="20" rx="4" fill="#1C1C1E" stroke="#55555E"/>' },
+    svg:'<path d="M30 38 H104 L116 52 V86 L104 98 H30 L20 86 V52 Z" fill="#1B1B1F" stroke="#55555E" stroke-width="2"/><rect x="40" y="48" width="54" height="40" rx="8" fill="#0A0F0D" stroke="#3C3C44" stroke-width="2"/><rect x="52" y="54" width="32" height="28" rx="4" fill="#14532D"/><circle cx="61" cy="62" r="5" fill="#2E7FA8" opacity=".8"/><rect x="116" y="56" width="30" height="24" rx="4" fill="#26262A" stroke="#55555E"/>' },
   { name:'チルト液晶', desc:'3.0型 約92万ドットのタッチパネル液晶。上180°／下74°に傾き、自撮りやロー・ハイアングル撮影に使える。',
-    svg:'<rect x="26" y="24" width="118" height="80" rx="7" fill="#111114" stroke="#55555E" stroke-width="2"/><rect x="33" y="31" width="104" height="66" rx="4" fill="#16283C"/><circle cx="118" cy="46" r="9" fill="#F2C14E"/><path d="M33 97 L66 66 L92 84 L112 64 L137 97 Z" fill="#2E5E4E"/>' },
+    svg:'<rect x="24" y="22" width="122" height="84" rx="7" fill="#111114" stroke="#55555E" stroke-width="2"/><rect x="31" y="29" width="108" height="70" rx="4" fill="#16283C"/><path d="M31 29 L88 29 L56 99 L31 99 Z" fill="#FFFFFF" opacity=".06"/><circle cx="120" cy="44" r="9" fill="#F2C14E"/><path d="M31 99 L64 68 L90 86 L112 66 L139 99 Z" fill="#2E5E4E"/><text x="85" y="95" text-anchor="middle" fill="#EDEDF2" font-size="9" font-weight="800" letter-spacing="2">SONY</text>' },
   { name:'バッテリー', desc:'NP-FW50（リチウムイオン）。グリップ下部に入る。撮影枚数の目安は液晶使用で約410枚。予備があると安心。',
-    svg:'<rect x="56" y="26" width="58" height="76" rx="7" fill="#1F2937" stroke="#55555E" stroke-width="2"/><rect x="56" y="40" width="58" height="12" fill="#FF6B00"/><text x="85" y="78" fill="#F5F5F7" font-size="11" font-weight="700" text-anchor="middle">NP-FW50</text>', dx:-44, dy:30 },
+    svg:'<rect x="62" y="20" width="46" height="10" rx="3" fill="#C9A227"/><rect x="54" y="28" width="62" height="76" rx="7" fill="#1F2937" stroke="#55555E" stroke-width="2"/><rect x="54" y="42" width="62" height="13" fill="#FF6B00"/><text x="85" y="80" fill="#F5F5F7" font-size="11" font-weight="700" text-anchor="middle">NP-FW50</text><text x="85" y="95" fill="#9A9AA3" font-size="7.5" text-anchor="middle">Li-ion</text>', dx:-44, dy:30 },
   { name:'SDカード', desc:'写真・動画の記録メディア。バッテリーと並んで底面の蓋の中。RAW+JPEGや4K動画では高速なカードが安心。',
-    svg:'<path d="M62 28 H96 L108 42 V100 H62 Z" fill="#111114" stroke="#55555E" stroke-width="2"/><rect x="70" y="52" width="30" height="34" rx="3" fill="#26262A"/><text x="85" y="73" fill="#F5F5F7" font-size="12" font-weight="800" text-anchor="middle">SD</text>', dx:44, dy:30 }
+    svg:'<path d="M62 26 H96 L108 40 V102 H62 Z" fill="#111114" stroke="#55555E" stroke-width="2"/><path d="M68 32 h6 M78 32 h6 M88 32 h6" stroke="#C9A227" stroke-width="3"/><rect x="69" y="50" width="32" height="36" rx="3" fill="#26262A"/><text x="85" y="72" fill="#F5F5F7" font-size="12" font-weight="800" text-anchor="middle">SD</text><text x="85" y="96" fill="#9A9AA3" font-size="7" text-anchor="middle">UHS-I</text>', dx:44, dy:30 }
 ];
 const exStage = document.getElementById('exStage');
 const exScene = document.getElementById('exScene');
