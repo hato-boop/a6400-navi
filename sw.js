@@ -1,4 +1,4 @@
-const CACHE = 'a6400-navi-v6';
+const CACHE = 'a6400-navi-v7';
 const ASSETS = [
   './',
   './index.html',

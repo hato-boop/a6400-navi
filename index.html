@@ -152,18 +152,37 @@ details.op ol,details.op ul{margin:0; padding-left:22px;}
 .sec-title{font-size:17px; margin:22px 0 12px;}
 .sec-title .a{color:var(--accent);}
 .sec-title:first-child{margin-top:2px;}
-#exStage{position:relative; height:375px; background:var(--card); border:1px solid var(--border);
-  border-radius:16px; overflow:hidden; touch-action:pan-y; perspective:900px; margin-bottom:12px;}
-#exScene{position:absolute; left:50%; top:50%; width:170px; height:128px; margin:-64px 0 0 -85px;
-  transform-style:preserve-3d;}
-.ex-layer{position:absolute; inset:0; transform-style:preserve-3d; cursor:pointer;}
+#exStage{position:relative; height:415px; height:min(435px,58dvh);
+  background:
+    radial-gradient(ellipse 90% 62% at 50% 42%, rgba(127,127,140,.16), rgba(127,127,140,0) 70%),
+    repeating-linear-gradient(0deg, rgba(127,127,140,.07) 0 1px, transparent 1px 36px),
+    repeating-linear-gradient(90deg, rgba(127,127,140,.07) 0 1px, transparent 1px 36px),
+    var(--card);
+  border:1px solid var(--border); border-radius:16px; overflow:hidden;
+  touch-action:none; perspective:1100px; margin-bottom:12px; cursor:grab;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;}
+#exStage.dragging{cursor:grabbing;}
+#exShadow{position:absolute; left:50%; bottom:52px; width:210px; height:30px; margin-left:-105px;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,.42), rgba(0,0,0,0) 68%);
+  filter:blur(5px); pointer-events:none;}
+#exScene{position:absolute; left:50%; top:47%; width:192px; height:145px; margin:-72px 0 0 -96px;
+  transform-style:preserve-3d; will-change:transform;}
+.ex-layer{position:absolute; inset:0; transform-style:preserve-3d; cursor:pointer; will-change:transform,opacity;}
+.ex-layer::before{content:''; position:absolute; inset:4px; border:1px solid rgba(140,140,155,.28);
+  border-radius:14px; background:rgba(140,140,155,.06); pointer-events:none;}
+.ex-layer.active::before{border-color:var(--accent); border-width:2px; background:rgba(255,107,0,.07);}
 .ex-layer svg{width:100%; height:100%; display:block; filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));}
-.ex-layer .tag{position:absolute; left:-4px; bottom:-9px; background:var(--accent); color:#fff;
-  font-size:10.5px; font-weight:800; border-radius:999px; padding:3px 9px; white-space:nowrap;
-  border:1.5px solid rgba(255,255,255,.65); box-shadow:0 2px 6px rgba(0,0,0,.45);}
-.ex-layer.active .tag{background:var(--text); color:var(--bg);}
-#exHint{position:absolute; left:0; right:0; bottom:8px; text-align:center; color:var(--muted);
-  font-size:12px; pointer-events:none;}
+.ex-layer.active svg{filter:drop-shadow(0 0 7px rgba(255,107,0,.75)) drop-shadow(0 6px 10px rgba(0,0,0,.35));}
+.ex-layer .tag{position:absolute; left:-6px; bottom:-10px; background:var(--accent); color:#fff;
+  font-size:11.5px; font-weight:800; border-radius:999px; padding:4px 10px; white-space:nowrap;
+  border:1.5px solid rgba(255,255,255,.7); box-shadow:0 2px 6px rgba(0,0,0,.45); pointer-events:none;}
+.ex-layer .tag-r{left:auto; right:-6px;}
+.ex-layer.active .tag{background:var(--text); color:var(--bg); font-size:12.5px; padding:5px 12px;}
+#exReset{position:absolute; top:10px; right:10px; z-index:6; width:44px; height:44px; border-radius:999px;
+  background:var(--card2); color:var(--text); border:1px solid var(--border); font-size:20px; font-weight:700;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);}
+#exHint{position:absolute; left:0; right:0; bottom:9px; text-align:center; color:var(--muted);
+  font-size:11.5px; font-weight:700; pointer-events:none; padding:0 6px;}
 .ex-controls{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
 .ex-controls button{background:var(--card); color:var(--text); border:1px solid var(--border);
   border-radius:10px; padding:11px 12px; font-size:14px; font-weight:700; min-height:46px; flex:0 0 auto;}
@@ -268,9 +287,11 @@ button,input,summary,.hot{touch-action:manipulation;}
       <li>センサー面には触れず、交換は手早く、風の弱い場所で。</li></ul></div></details>
 
     <h2 class="sec-title"><span class="a">分解図</span>（3Dイラスト）</h2>
-    <div id="exStage">
+    <div id="exStage" tabindex="0" role="application" aria-label="分解図。ドラッグまたは矢印キーで回転、部品をタップで説明">
+      <div id="exShadow"></div>
       <div id="exScene"></div>
-      <div id="exHint">左右ドラッグで回転 ／ 部品をタップで説明</div>
+      <button type="button" id="exReset" aria-label="角度をリセット" title="角度をリセット">⟲</button>
+      <div id="exHint">ドラッグで回転 ／ タップで説明 ／ スクロールは枠の外から</div>
     </div>
     <div class="ex-controls">
       <button type="button" id="exAssemble">組み立て</button>
@@ -845,12 +866,17 @@ const exDetail = document.getElementById('exDetail');
 const exChips = document.getElementById('exChips');
 const savedEx = store.get('exT', null);
 if(typeof savedEx === 'number' && savedEx >= 0 && savedEx <= 1) exSlider.value = Math.round(savedEx * 100);
-let exT = exSlider.value / 100, exRX = -16, exRY = -26;
+const EX_RX0 = -16, EX_RY0 = -26;           /* 初期角度 */
+const EX_RX_MIN = -80, EX_RX_MAX = 65;      /* 真上・真下近くまで */
+const EX_RY_MIN = -125, EX_RY_MAX = 125;    /* 裏返って読めなくなる手前まで */
+const exShadow = document.getElementById('exShadow');
+const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+let exT = exSlider.value / 100, exRX = EX_RX0, exRY = EX_RY0, exSel = -1;
 const layerEls = LAYERS.map((L, i) => {
   const d = document.createElement('div');
   d.className = 'ex-layer'; d.dataset.idx = i;
   d.innerHTML = '<svg viewBox="0 0 170 128" aria-hidden="true">' + L.svg + '</svg>' +
-    '<span class="tag">' + (i + 1) + ' ' + esc(L.name) + '</span>';
+    '<span class="tag' + (i % 2 ? ' tag-r' : '') + '">' + (i + 1) + ' ' + esc(L.name) + '</span>';
   exScene.appendChild(d);
   const b = document.createElement('button');
   b.type = 'button'; b.dataset.idx = i;
@@ -860,28 +886,44 @@ const layerEls = LAYERS.map((L, i) => {
   return d;
 });
 function renderEx(){
-  const gap = 5 + exT * 28;
+  const gap = 6 + exT * 34;
   const n = LAYERS.length;
-  exScene.style.transform = 'rotateX(' + exRX + 'deg) rotateY(' + exRY + 'deg) scale(' + (0.98 - exT * 0.16) + ')';
+  const ry = exRY * Math.PI / 180, rx = exRX * Math.PI / 180;
+  /* 分解時・横向き時は少し縮小してステージからはみ出さないように */
+  const spread = Math.max(Math.abs(Math.sin(ry)), Math.abs(Math.sin(rx)) * 0.8);
+  const scale = 1.02 - exT * (0.15 + 0.30 * spread);
+  exScene.style.transform = 'rotateX(' + exRX + 'deg) rotateY(' + exRY + 'deg) scale(' + scale + ')';
+  exShadow.style.transform = 'scaleX(' + (0.75 + exT * 0.55) + ')';
+  exShadow.style.opacity = String(0.55 + exT * 0.3);
+  const maxZ = ((n - 1) / 2) * gap || 1;
   layerEls.forEach((el, i) => {
     const L = LAYERS[i];
-    const z = ((n - 1) / 2 - i) * gap;
+    let z = ((n - 1) / 2 - i) * gap;
+    if(i === exSel) z += 12;                       /* 選択中の部品を少し手前へ */
     const k = 0.2 + 0.8 * exT;
     el.style.transform = 'translate3d(' + ((L.dx || 0) * k) + 'px,' + ((L.dy || 0) * k) + 'px,' + z + 'px)';
     el.style.zIndex = n - i;
+    /* 奥行き表現：視点から遠い層ほど薄く暗く。選択中は常にくっきり */
+    const depth = (z * Math.cos(ry) * Math.cos(rx)) / maxZ;   /* -1(奥)〜1(手前) */
+    let op = 0.8 + 0.2 * ((depth + 1) / 2);
+    if(exSel >= 0 && i !== exSel) op *= 0.72;
+    if(i === exSel) op = 1;
+    el.style.opacity = String(Math.round(op * 100) / 100);
   });
 }
 function selectLayer(i, fromChip){
+  exSel = i;
   exDetail.innerHTML = '<h3><span class="no">' + (i + 1) + '.</span> ' + esc(LAYERS[i].name) + '</h3><p>' + esc(LAYERS[i].desc) + '</p>';
   layerEls.forEach((el, j) => el.classList.toggle('active', j === i));
   exChips.querySelectorAll('button').forEach((b, j) => b.classList.toggle('active', j === i));
+  renderEx();
   if(fromChip) exDetail.scrollIntoView({ block:'nearest', behavior:'smooth' });
 }
 exSlider.addEventListener('input', () => { exT = exSlider.value / 100; store.set('exT', exT); renderEx(); });
 let exAnim = 0;
 function animateEx(to){
   const token = ++exAnim;
-  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(reducedMotion()){
     exT = to; exSlider.value = Math.round(to * 100); store.set('exT', exT); renderEx(); return;
   }
   const from = exT, start = performance.now();
@@ -898,28 +940,100 @@ function animateEx(to){
 }
 document.getElementById('exAssemble').addEventListener('click', () => animateEx(0));
 document.getElementById('exExplode').addEventListener('click', () => animateEx(1));
-let drag = null;
+/* 回転ドラッグ：ステージ上は touch-action:none で回転専用（ページスクロールは枠外から） */
+const clampRX = v => Math.max(EX_RX_MIN, Math.min(EX_RX_MAX, v));
+const clampRY = v => Math.max(EX_RY_MIN, Math.min(EX_RY_MAX, v));
+let drag = null, exSpin = 0, lastTapAt = 0;
+function stopSpin(){ exSpin++; }
+function spinInertia(vx, vy){                 /* 指を離した後の慣性（deg/ms） */
+  if(reducedMotion()) return;
+  const token = ++exSpin;
+  let last = performance.now();
+  function step(now){
+    if(token !== exSpin) return;
+    const dt = Math.min(50, now - last); last = now;
+    exRY = clampRY(exRY + vx * dt);
+    exRX = clampRX(exRX + vy * dt);
+    const decay = Math.pow(0.94, dt / 16.7);  /* 摩擦で滑らかに減速 */
+    vx *= decay; vy *= decay;
+    renderEx();
+    if(Math.abs(vx) > 0.004 || Math.abs(vy) > 0.004) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function resetAngle(){                        /* 初期角度へ滑らかに戻す */
+  stopSpin();
+  if(reducedMotion()){ exRX = EX_RX0; exRY = EX_RY0; renderEx(); return; }
+  const token = ++exSpin, fromX = exRX, fromY = exRY, start = performance.now();
+  function step(now){
+    if(token !== exSpin) return;
+    const p = Math.min(1, (now - start) / 420);
+    const e = 1 - Math.pow(1 - p, 3);
+    exRX = fromX + (EX_RX0 - fromX) * e;
+    exRY = fromY + (EX_RY0 - fromY) * e;
+    renderEx();
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+document.getElementById('exReset').addEventListener('click', resetAngle);
+exStage.addEventListener('dblclick', e => { e.preventDefault(); resetAngle(); });
+exStage.addEventListener('keydown', e => {
+  const stepDeg = 8;
+  if(e.key === 'ArrowLeft'){ exRY = clampRY(exRY - stepDeg); }
+  else if(e.key === 'ArrowRight'){ exRY = clampRY(exRY + stepDeg); }
+  else if(e.key === 'ArrowUp'){ exRX = clampRX(exRX + stepDeg); }
+  else if(e.key === 'ArrowDown'){ exRX = clampRX(exRX - stepDeg); }
+  else return;
+  e.preventDefault(); stopSpin(); renderEx();
+});
 exStage.addEventListener('pointerdown', e => {
-  drag = { x:e.clientX, y:e.clientY, rx:exRX, ry:exRY, moved:0, target:e.target };
-  exStage.setPointerCapture(e.pointerId);
+  if(drag) return;                            /* 2本目の指は無視 */
+  if(e.target.closest && e.target.closest('#exReset')) return;
+  stopSpin();
+  drag = { id:e.pointerId, x:e.clientX, y:e.clientY, rx:exRX, ry:exRY,
+           moved:0, target:e.target, t:performance.now(),
+           lastX:e.clientX, lastY:e.clientY, lastT:performance.now(), vx:0, vy:0 };
+  try{ exStage.setPointerCapture(e.pointerId); }catch(err){}
+  exStage.classList.add('dragging');
 });
 exStage.addEventListener('pointermove', e => {
-  if(!drag) return;
+  if(!drag || e.pointerId !== drag.id) return;
+  e.preventDefault();
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
-  exRY = Math.max(-62, Math.min(14, drag.ry + dx * 0.35));
-  exRX = Math.max(-48, Math.min(12, drag.rx - dy * 0.3));
+  drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+  exRY = clampRY(drag.ry + dx * 0.55);        /* 感度アップ：少ない動きで回る */
+  exRX = clampRX(drag.rx - dy * 0.5);
+  const now = performance.now(), dt = now - drag.lastT;
+  if(dt > 0){
+    const ivx = (e.clientX - drag.lastX) * 0.55 / dt;
+    const ivy = -(e.clientY - drag.lastY) * 0.5 / dt;
+    drag.vx = drag.vx * 0.6 + ivx * 0.4;      /* 速度をならして慣性に使う */
+    drag.vy = drag.vy * 0.6 + ivy * 0.4;
+    drag.lastX = e.clientX; drag.lastY = e.clientY; drag.lastT = now;
+  }
   renderEx();
 });
-exStage.addEventListener('pointerup', e => {
-  if(drag && drag.moved < 7){
-    const layer = drag.target.closest ? drag.target.closest('.ex-layer') : null;
+function endDrag(e, cancelled){
+  if(!drag || (e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+  const d = drag; drag = null;
+  exStage.classList.remove('dragging');
+  if(cancelled) return;
+  const now = performance.now();
+  if(d.moved < 8 && now - d.t < 450){         /* タップ：部品選択（ダブルタップは角度リセット） */
+    if(now - lastTapAt < 350){ lastTapAt = 0; resetAngle(); return; }
+    lastTapAt = now;
+    const layer = d.target.closest ? d.target.closest('.ex-layer') : null;
     if(layer) selectLayer(Number(layer.dataset.idx));
+    return;
   }
-  drag = null;
-});
-exStage.addEventListener('pointercancel', () => { drag = null; });
-exStage.addEventListener('lostpointercapture', () => { drag = null; });
+  if(now - d.lastT < 90 && (Math.abs(d.vx) > 0.02 || Math.abs(d.vy) > 0.02)){
+    spinInertia(Math.max(-0.9, Math.min(0.9, d.vx)), Math.max(-0.9, Math.min(0.9, d.vy)));
+  }
+}
+exStage.addEventListener('pointerup', e => endDrag(e, false));
+exStage.addEventListener('pointercancel', e => endDrag(e, true));
+exStage.addEventListener('lostpointercapture', e => endDrag(e, true));
 renderEx();
 if('serviceWorker' in navigator){
   const hadController = !!navigator.serviceWorker.controller;
