@@ -103,6 +103,59 @@ nav#tabbar button.active{color:var(--accent);}
 .fix{font-size:16px; line-height:1.75;}
 .fix b{color:var(--accent);}
 .saved{color:var(--muted); font-size:12px; margin-top:8px;}
+/* 操作・分解図 */
+.seg{display:flex; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:4px; gap:4px; margin-bottom:12px;}
+.seg button{flex:1; background:none; border:none; color:var(--muted); font-size:15px; font-weight:700;
+  padding:11px 4px; border-radius:9px; min-height:46px;}
+.seg button.active{background:var(--accent); color:var(--accent-text);}
+.diagram{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:10px 6px 2px; margin-bottom:12px;}
+.diagram svg{width:100%; height:auto; display:block;}
+.diagram .cap{color:var(--muted); font-size:12px; text-align:center; padding:4px 8px 8px;}
+.cam-body{fill:var(--card2); stroke:var(--border); stroke-width:2;}
+.cam-part{fill:var(--bg); stroke:var(--border); stroke-width:1.5;}
+.cam-line{stroke:var(--muted); stroke-width:1.5; fill:none;}
+.cam-text{fill:var(--muted); font-size:11px; font-weight:700;}
+.hot{cursor:pointer;}
+.hot circle{fill:var(--accent); stroke:var(--bg); stroke-width:2;}
+.hot text{fill:#fff; font-size:11px; font-weight:800; text-anchor:middle; pointer-events:none;}
+.hot.active circle{stroke:var(--text); stroke-width:3;}
+.part-detail{background:var(--card); border:1px solid var(--border); border-left:4px solid var(--accent);
+  border-radius:12px; padding:14px 16px; margin-bottom:14px; min-height:76px;}
+.part-detail h3{margin:0 0 6px; font-size:17px;}
+.part-detail h3 .no{color:var(--accent);}
+.part-detail p{margin:0; font-size:15px; line-height:1.65;}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+.chips button{background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:999px;
+  padding:9px 13px; font-size:13px; font-weight:700; min-height:42px;}
+.chips button.active{background:var(--accent); color:var(--accent-text); border-color:var(--accent);}
+.chips button .no{color:var(--accent);}
+.chips button.active .no{color:var(--accent-text);}
+details.op{background:var(--card); border:1px solid var(--border); border-radius:14px; margin-bottom:10px; overflow:hidden;}
+details.op summary{padding:16px; font-size:16px; font-weight:700; cursor:pointer; list-style:none; min-height:54px;}
+details.op summary::-webkit-details-marker{display:none;}
+details.op summary::after{content:'＋'; float:right; color:var(--accent); font-weight:800;}
+details.op[open] summary::after{content:'−';}
+details.op .op-body{padding:0 16px 16px; font-size:15px; line-height:1.75;}
+details.op .op-body b{color:var(--accent);}
+details.op ol,details.op ul{margin:0; padding-left:22px;}
+.sec-title{font-size:17px; margin:22px 0 12px;}
+.sec-title .a{color:var(--accent);}
+.sec-title:first-child{margin-top:2px;}
+#exStage{position:relative; height:350px; background:var(--card); border:1px solid var(--border);
+  border-radius:16px; overflow:hidden; touch-action:none; perspective:900px; margin-bottom:12px;}
+#exScene{position:absolute; left:50%; top:50%; width:170px; height:128px; margin:-64px 0 0 -85px;
+  transform-style:preserve-3d;}
+.ex-layer{position:absolute; inset:0; transform-style:preserve-3d; cursor:pointer;}
+.ex-layer svg{width:100%; height:100%; display:block; filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));}
+.ex-layer .tag{position:absolute; left:-4px; bottom:-9px; background:var(--accent); color:#fff;
+  font-size:10px; font-weight:800; border-radius:999px; padding:2px 8px; white-space:nowrap;}
+.ex-layer.active .tag{background:var(--text); color:var(--bg);}
+#exHint{position:absolute; left:0; right:0; bottom:8px; text-align:center; color:var(--muted);
+  font-size:12px; pointer-events:none;}
+.ex-controls{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+.ex-controls button{background:var(--card); color:var(--text); border:1px solid var(--border);
+  border-radius:10px; padding:11px 12px; font-size:14px; font-weight:700; min-height:46px; flex:0 0 auto;}
+.ex-controls input[type=range]{flex:1; accent-color:var(--accent); height:46px; min-width:0;}
 </style>
 </head>
 <body>
@@ -140,10 +193,71 @@ nav#tabbar button.active{color:var(--accent);}
       <button class="resetbtn" id="resetCheck" type="button">チェックをリセット</button>
     </div>
   </section>
+  <section class="tab" id="tab-guide">
+    <h2 class="sec-title"><span class="a">カメラの</span>操作方法</h2>
+    <div class="seg" id="viewSeg" role="tablist">
+      <button type="button" data-view="top" class="active">上面</button>
+      <button type="button" data-view="rear">背面</button>
+      <button type="button" data-view="front">前面</button>
+    </div>
+    <div class="diagram">
+      <div id="diagramBox"></div>
+      <div class="cap">番号をタップすると名称と操作方法が表示されます（模式図）</div>
+    </div>
+    <div class="part-detail" id="partDetail">
+      <h3>各部の名前と操作</h3>
+      <p>図の番号、または下の一覧をタップしてください。</p>
+    </div>
+    <div class="chips" id="partChips"></div>
+
+    <h2 class="sec-title"><span class="a">基本操作</span>の手順</h2>
+    <details class="op"><summary>電源と撮影モード</summary><div class="op-body"><ol>
+      <li>シャッターボタン周りの<b>ON/OFFレバー</b>をONへ回す。</li>
+      <li>上面左の<b>モードダイヤル</b>で選ぶ：<b>A</b>＝絞り優先（普段の基本）、<b>S</b>＝シャッター優先（動く被写体）、<b>M</b>＝マニュアル、<b>P</b>＝プログラム、<b>AUTO</b>＝おまかせ、<b>MR</b>＝登録した設定の呼び出し、<b>SCN</b>＝シーンセレクション。</li>
+      <li>シャッターは<b>半押し</b>でピントと露出を合わせ、<b>全押し</b>で撮影。</li></ol></div></details>
+    <details class="op"><summary>絞り・シャッター速度・ISOの変え方</summary><div class="op-body"><ul>
+      <li>α6400に前ダイヤルはなく、背面上部右の<b>後ダイヤル</b>で変える（初期設定：Aでは絞り、Sではシャッター速度、Mではシャッター速度）。</li>
+      <li>Mモードの絞りは<b>コントロールホイール</b>を回す。</li>
+      <li><b>ISO</b>はコントロールホイール右（ISO）を押して、ホイール／後ダイヤルで選ぶ。普段はISOオート＋上限設定が便利。</li>
+      <li><b>露出補正</b>はコントロールホイール下（±）を押してから回す。明るくは＋、暗くは−。</li></ul></div></details>
+    <details class="op"><summary>AFモード・フォーカスエリア・瞳AF</summary><div class="op-body"><ol>
+      <li><b>Fnボタン</b>でクイック設定を開き、「フォーカスモード」を選ぶ：<b>AF-S</b>＝静止した被写体、<b>AF-C</b>＝動く被写体に追従、<b>DMF/MF</b>＝手動微調整・手動。</li>
+      <li>「フォーカスエリア」は<b>ワイド／ゾーン／中央／フレキシブルスポット</b>から。ピントが背景に抜けるときはスポットを被写体へ。</li>
+      <li>人物・動物は<b>瞳AF</b>を「入」に（MENU→撮影設定）。半押しで瞳に枠が出る。</li></ol></div></details>
+    <details class="op"><summary>ドライブモード（連写・セルフタイマー）</summary><div class="op-body"><ul>
+      <li>コントロールホイール左（ドライブ）を押して選ぶ：<b>1枚撮影／連続撮影（Hi/Mid/Lo）／セルフタイマー／ブラケット</b>。</li>
+      <li>野鳥や動く被写体は<b>連続撮影Hi</b>、集合写真はセルフタイマー10秒が目安。</li></ul></div></details>
+    <details class="op"><summary>再生・拡大確認・削除</summary><div class="op-body"><ol>
+      <li>背面の<b>再生ボタン</b>で直近の写真を表示。コントロールホイール左右で送る。</li>
+      <li>拡大は<b>AELボタン</b>（再生時）またはホイール回転。ピントの山を確認できる。</li>
+      <li><b>DISP</b>（ホイール上）でヒストグラムや撮影情報の表示を切り替え。</li>
+      <li>消すときは<b>削除ボタン</b>（ゴミ箱）→確認。撮影中に押しても消えない。</li></ol></div></details>
+    <details class="op"><summary>レンズ交換・バッテリー・SDカード</summary><div class="op-body"><ul>
+      <li>レンズ交換：電源OFF→前面の<b>レンズ取り外しボタン</b>を押しながらレンズを反時計回りに回す。付ける時は白い指標を合わせて時計回りにカチッと。</li>
+      <li>バッテリー（NP-FW50）とSDカードは底面の蓋の中。カードは端子の向きを確認して奥まで差し込む。</li>
+      <li>センサー面には触れず、交換は手早く、風の弱い場所で。</li></ul></div></details>
+
+    <h2 class="sec-title"><span class="a">分解図</span>（3Dイラスト）</h2>
+    <div id="exStage">
+      <div id="exScene"></div>
+      <div id="exHint">ドラッグで回転 ／ 部品をタップで説明</div>
+    </div>
+    <div class="ex-controls">
+      <button type="button" id="exAssemble">組み立て</button>
+      <input type="range" id="exSlider" min="0" max="100" value="60" aria-label="分解の度合い">
+      <button type="button" id="exExplode">分解</button>
+    </div>
+    <div class="part-detail" id="exDetail">
+      <h3>部品の役割</h3>
+      <p>分解図の部品、または下の一覧をタップしてください。スライダーで組み立て⇔分解を変えられます。</p>
+    </div>
+    <div class="chips" id="exChips"></div>
+  </section>
 </main>
 <nav id="tabbar">
   <button type="button" data-tab="scene" class="active"><span class="ic">◎</span>シーン</button>
   <button type="button" data-tab="rescue"><span class="ic">✚</span>レスキュー</button>
+  <button type="button" data-tab="guide"><span class="ic">▣</span>操作・分解図</button>
   <button type="button" data-tab="my"><span class="ic">⚙</span>マイ設定</button>
 </nav>
 <div id="overlay"></div>
@@ -353,6 +467,221 @@ function renderChecks(){
 document.getElementById('resetCheck').addEventListener('click', () => { checks = {}; store.set('checks', checks); renderChecks(); });
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 renderLenses(); renderLensBadge(); renderChecks();
+/* ===== 操作・分解図 ===== */
+const PARTS = {
+  mode:['モードダイヤル','上面左のダイヤル。A＝絞り優先、S＝シャッター優先、M＝マニュアル、P＝プログラム、AUTO＝おまかせ、MR＝登録設定の呼び出し、SCN＝シーンセレクション、動画モードもここで選ぶ。'],
+  flash:['内蔵フラッシュ','上面中央に収納されているポップアップ式。MENUのフラッシュ設定で発光させる。暗所の補助や逆光の影起こしに。'],
+  hotshoe:['マルチインターフェースシュー','上面中央。外付けフラッシュやマイクなどを取り付ける端子付きシュー。'],
+  mic:['内蔵マイク','上面前部のステレオマイク。動画撮影時の音声を拾う。風の強い日は風音が入りやすい。'],
+  evf:['EVF（電子ビューファインダー）／アイセンサー','背面左上のファインダー。目を近づけるとアイセンサーが感知して液晶から自動で切り替わる。脇のダイヤルで視度調整ができる。'],
+  c1:['C1ボタン','上面右のカスタムボタン。よく使う機能を割り当てられる（割当はマイ設定のメモ参照）。'],
+  power:['ON/OFFレバー','シャッターボタンの周りのレバー。ON側へ回すと電源が入る。'],
+  shutter:['シャッターボタン','半押しでピントと露出を合わせ、全押しで撮影。連写中は押し続ける。'],
+  reardial:['後ダイヤル（コントロールダイヤル）','背面上部右の横ダイヤル。α6400に前ダイヤルはなく、初期設定ではAで絞り、S／Mでシャッター速度を変える。'],
+  menu:['MENUボタン','背面左上。撮影・再生・セットアップなどの詳細設定を開く。'],
+  lcd:['チルト液晶モニター','3.0型タッチパネル。上に約180°、下に約74°傾くので自撮りやローアングルに使える。タッチでピント位置も指定できる。'],
+  c2:['C2ボタン','背面右上のカスタムボタン。よく使う機能を割り当てられる（割当はマイ設定のメモ参照）。'],
+  ael:['AELボタン','露出を固定（AEロック）するボタン。カスタム割当も可能で、再生時は拡大ボタンになる。'],
+  fn:['Fnボタン','クイック設定画面を開く。フォーカスモードや測光など、よく変える項目をまとめて変更できる。'],
+  wheel:['コントロールホイール','回転と上下左右・中央押しで操作する。初期設定は上＝DISP、右＝ISO、下＝露出補正、左＝ドライブモード、中央＝決定。Mモードの絞りもここを回す。'],
+  disp:['DISP（ホイール上）','画面表示の切り替え。撮影情報・ヒストグラム・水準器などの表示を順に変える。'],
+  iso:['ISO（ホイール右）','ISO感度の設定。押してからホイール／後ダイヤルで選ぶ。普段はISOオート＋上限設定が便利。'],
+  expcomp:['露出補正（ホイール下）','写真の明るさの補正。押してから回し、明るくは＋、暗くは−。まず±0に戻っているか確認するのが基本。'],
+  drive:['ドライブモード（ホイール左）','1枚撮影／連続撮影／セルフタイマー／ブラケットの切り替え。'],
+  playback:['再生ボタン','撮影した写真・動画を表示する。ホイール左右で送り、AELで拡大確認。'],
+  del:['削除ボタン','再生中の写真を消す（確認画面あり）。撮影中は押しても消えない。'],
+  aflamp:['AF補助光ランプ','前面のランプ。暗い場所でピント合わせを助ける光を出す（設定で切ることもできる）。'],
+  lens:['レンズ（E PZ 16-50mm）','電動ズームレンズ。側面のズームレバー、またはリング回転でズームする。リングはMF時のピント合わせにも使う。'],
+  lensrelease:['レンズ取り外しボタン','前面、グリップ寄りのボタン。押しながらレンズを反時計回りに回すと外れる。交換時は電源OFFで。'],
+  mountindex:['マウント指標','マウント上部の白い点。レンズ側の指標と合わせてはめ、時計回りに回して固定する。'],
+  grip:['グリップ','右手で握る部分。中にバッテリー（NP-FW50）とSDカードが入っている（蓋は底面）。']
+};
+function hot(x, y, n, id){
+  return '<g class="hot" data-part="' + id + '" role="button" aria-label="' + esc(PARTS[id][0]) + '">' +
+    '<circle cx="' + x + '" cy="' + y + '" r="13"></circle>' +
+    '<text x="' + x + '" y="' + (y + 4) + '">' + n + '</text></g>';
+}
+const VIEWS = {
+  top: {
+    parts:['mode','flash','hotshoe','mic','evf','c1','power','shutter','reardial'],
+    spots:{ mode:[85,125], flash:[182,80], hotshoe:[182,122], mic:[222,72], evf:[64,178], c1:[248,88], power:[292,70], shutter:[292,100], reardial:[316,176] },
+    shapes:
+      '<rect class="cam-body" x="30" y="62" width="300" height="128" rx="18"/>' +
+      '<rect class="cam-body" x="282" y="62" width="48" height="128" rx="16"/>' +
+      '<circle class="cam-part" cx="85" cy="125" r="36"/><circle class="cam-part" cx="85" cy="125" r="24"/>' +
+      '<text class="cam-text" x="62" y="100">A S M</text>' +
+      '<rect class="cam-part" x="150" y="66" width="64" height="26" rx="6"/>' +
+      '<rect class="cam-part" x="160" y="102" width="44" height="40" rx="4"/>' +
+      '<circle class="cam-part" cx="216" cy="72" r="3"/><circle class="cam-part" cx="228" cy="72" r="3"/>' +
+      '<rect class="cam-part" x="38" y="160" width="54" height="36" rx="8"/>' +
+      '<circle class="cam-part" cx="248" cy="88" r="12"/><text class="cam-text" x="240" y="76">C1</text>' +
+      '<path class="cam-line" d="M272 84 A24 24 0 0 1 312 84"/>' +
+      '<circle class="cam-part" cx="292" cy="100" r="15"/>' +
+      '<rect class="cam-part" x="298" y="170" width="36" height="13" rx="4"/>' +
+      '<text class="cam-text" x="140" y="212">背面側</text>'
+  },
+  rear: {
+    parts:['evf','menu','lcd','c2','ael','reardial','fn','wheel','disp','iso','expcomp','drive','playback','del'],
+    spots:{ evf:[72,52], menu:[62,108], lcd:[180,140], c2:[302,74], ael:[300,106], reardial:[300,134], fn:[302,162], wheel:[302,202], disp:[302,172], iso:[334,202], expcomp:[302,232], drive:[270,202], playback:[252,240], del:[292,240] },
+    shapes:
+      '<rect class="cam-body" x="25" y="48" width="312" height="208" rx="16"/>' +
+      '<rect class="cam-part" x="40" y="34" width="64" height="38" rx="9"/><circle class="cam-part" cx="72" cy="53" r="13"/>' +
+      '<circle class="cam-part" cx="62" cy="108" r="14"/><text class="cam-text" x="42" y="136">MENU</text>' +
+      '<rect class="cam-part" x="105" y="82" width="150" height="116" rx="6"/>' +
+      '<rect x="113" y="90" width="134" height="100" rx="4" fill="#16283C"/>' +
+      '<circle class="cam-part" cx="302" cy="74" r="12"/><text class="cam-text" x="316" y="78">C2</text>' +
+      '<rect class="cam-part" x="282" y="96" width="38" height="20" rx="6"/><text class="cam-text" x="288" y="110">AEL</text>' +
+      '<rect class="cam-part" x="280" y="128" width="42" height="13" rx="4"/>' +
+      '<circle class="cam-part" cx="302" cy="162" r="12"/><text class="cam-text" x="296" y="166">Fn</text>' +
+      '<circle class="cam-part" cx="302" cy="202" r="30"/><circle class="cam-part" cx="302" cy="202" r="13"/>' +
+      '<text class="cam-text" x="288" y="180">DISP</text><text class="cam-text" x="322" y="190">ISO</text>' +
+      '<circle class="cam-part" cx="252" cy="240" r="11"/><circle class="cam-part" cx="292" cy="240" r="11"/>' +
+      '<text class="cam-text" x="40" y="240">α6400</text>'
+  },
+  front: {
+    parts:['flash','aflamp','lens','lensrelease','mountindex','grip'],
+    spots:{ flash:[120,80], aflamp:[262,92], lens:[165,140], lensrelease:[254,156], mountindex:[165,66], grip:[306,140] },
+    shapes:
+      '<rect class="cam-body" x="30" y="62" width="300" height="152" rx="16"/>' +
+      '<rect class="cam-body" x="282" y="62" width="48" height="152" rx="16"/>' +
+      '<rect class="cam-part" x="138" y="70" width="72" height="15" rx="5"/>' +
+      '<text class="cam-text" x="46" y="92">α6400</text>' +
+      '<circle class="cam-part" cx="262" cy="92" r="7"/>' +
+      '<circle class="cam-part" cx="165" cy="140" r="74"/><circle class="cam-part" cx="165" cy="140" r="58"/>' +
+      '<circle cx="165" cy="140" r="40" fill="#12303F" stroke="#3E6B7E" stroke-width="2"/>' +
+      '<circle cx="150" cy="124" r="12" fill="#2E7FA8" opacity=".65"/>' +
+      '<circle cx="165" cy="66" r="5" fill="#F5F5F7"/>' +
+      '<circle class="cam-part" cx="254" cy="156" r="13"/>'
+  }
+};
+let curView = 'top';
+const diagramBox = document.getElementById('diagramBox');
+const partDetail = document.getElementById('partDetail');
+const partChips = document.getElementById('partChips');
+function selectPart(id){
+  const v = VIEWS[curView];
+  const n = v.parts.indexOf(id) + 1;
+  partDetail.innerHTML = '<h3><span class="no">' + n + '.</span> ' + esc(PARTS[id][0]) + '</h3><p>' + esc(PARTS[id][1]) + '</p>';
+  diagramBox.querySelectorAll('.hot').forEach(g => g.classList.toggle('active', g.dataset.part === id));
+  partChips.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.part === id));
+}
+function renderView(){
+  const v = VIEWS[curView];
+  diagramBox.innerHTML = '<svg viewBox="0 0 360 262" role="img" aria-label="α6400 模式図">' + v.shapes +
+    v.parts.map((id, i) => hot(v.spots[id][0], v.spots[id][1], i + 1, id)).join('') + '</svg>';
+  diagramBox.querySelectorAll('.hot').forEach(g => g.addEventListener('click', () => selectPart(g.dataset.part)));
+  partChips.innerHTML = '';
+  v.parts.forEach((id, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.part = id;
+    b.innerHTML = '<span class="no">' + (i + 1) + '</span> ' + esc(PARTS[id][0].split('（')[0]);
+    b.addEventListener('click', () => selectPart(id));
+    partChips.appendChild(b);
+  });
+}
+document.querySelectorAll('#viewSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curView = btn.dataset.view;
+    document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b === btn));
+    renderView();
+  });
+});
+renderView();
+/* 分解図（CSS 3D） */
+const LAYERS = [
+  { name:'レンズ', desc:'E PZ 16-50mm F3.5-5.6 OSS。光を集めてセンサーへ届ける。電動ズームで、電源OFF時は鏡筒が縮む。',
+    svg:'<circle cx="85" cy="64" r="54" fill="#26262A" stroke="#55555E" stroke-width="2"/><circle cx="85" cy="64" r="44" fill="#1C1C1E" stroke="#FF6B00" stroke-width="2"/><circle cx="85" cy="64" r="30" fill="#12303F" stroke="#3E6B7E" stroke-width="2"/><circle cx="73" cy="52" r="10" fill="#2E7FA8" opacity=".7"/>' },
+  { name:'マウント', desc:'Eマウント（金属製）。レンズとボディの接点で、絞り・AF・手ブレ補正の信号と電力をやり取りする。',
+    svg:'<circle cx="85" cy="64" r="50" fill="none" stroke="#B9B9C2" stroke-width="11"/><circle cx="85" cy="64" r="43" fill="#111114" opacity=".55"/><circle cx="85" cy="14" r="4" fill="#F5F5F7"/><rect x="62" y="104" width="46" height="7" rx="2" fill="#C9A227"/>' },
+  { name:'シャッター', desc:'フォーカルプレーンシャッター。幕が開く時間（シャッター速度）で光の量を決める。最高1/4000秒。電子シャッター併用で静音撮影もできる。',
+    svg:'<rect x="33" y="22" width="104" height="84" rx="6" fill="#1C1C1E" stroke="#55555E" stroke-width="2"/><path d="M33 40 L137 40 M33 58 L137 58 M33 76 L137 76 M33 94 L137 94" stroke="#3A3A40" stroke-width="7"/>' },
+  { name:'イメージセンサー', desc:'APS-C（23.5×15.6mm）約2420万画素CMOS。光を電気信号に変える心臓部。像面位相差AFのセンサーもここに内蔵され、瞳AFや追従を支える。',
+    svg:'<rect x="36" y="28" width="98" height="72" rx="4" fill="#0E5F4D" stroke="#C9A227" stroke-width="3"/><path d="M52 28 V100 M68 28 V100 M84 28 V100 M100 28 V100 M116 28 V100 M36 46 H134 M36 64 H134 M36 82 H134" stroke="#0A4638" stroke-width="2"/><rect x="58" y="44" width="54" height="40" fill="#12806A" opacity=".8"/>' },
+  { name:'基板・BIONZ X', desc:'画像処理エンジンBIONZ Xを載せたメイン基板。センサーの信号を写真に仕上げ、AF演算やノイズ処理、4K動画処理も担う。',
+    svg:'<rect x="26" y="24" width="118" height="80" rx="6" fill="#14532D" stroke="#1F7A44" stroke-width="2"/><path d="M34 44 H70 M34 84 H96 M110 34 V70" stroke="#C9A227" stroke-width="2" fill="none"/><rect x="66" y="46" width="38" height="38" rx="3" fill="#111114" stroke="#55555E"/><text x="85" y="68" fill="#F5F5F7" font-size="9" font-weight="700" text-anchor="middle">BIONZ X</text><rect x="38" y="52" width="18" height="12" fill="#111114"/><rect x="112" y="78" width="20" height="12" fill="#111114"/>' },
+  { name:'ボディ', desc:'マグネシウム合金の外装。防塵・防滴に配慮した作りで、グリップの中にバッテリーとSDカードが収まる。',
+    svg:'<rect x="16" y="26" width="128" height="84" rx="14" fill="#26262A" stroke="#55555E" stroke-width="2"/><rect x="118" y="26" width="36" height="84" rx="14" fill="#1C1C1E" stroke="#55555E" stroke-width="2"/><circle cx="42" cy="40" r="11" fill="#111114" stroke="#55555E"/><circle cx="132" cy="40" r="7" fill="#111114" stroke="#55555E"/>' },
+  { name:'EVF', desc:'0.39型 約236万ドットの電子ビューファインダー。露出や色味を撮影前にそのまま確認できる。アイセンサーで液晶と自動切替。',
+    svg:'<rect x="34" y="36" width="70" height="52" rx="10" fill="#26262A" stroke="#55555E" stroke-width="2"/><circle cx="69" cy="62" r="17" fill="#12303F" stroke="#3E6B7E" stroke-width="3"/><circle cx="63" cy="56" r="5" fill="#2E7FA8" opacity=".8"/><rect x="104" y="52" width="26" height="20" rx="4" fill="#1C1C1E" stroke="#55555E"/>' },
+  { name:'チルト液晶', desc:'3.0型 約92万ドットのタッチパネル液晶。上180°／下74°に傾き、自撮りやロー・ハイアングル撮影に使える。',
+    svg:'<rect x="26" y="24" width="118" height="80" rx="7" fill="#111114" stroke="#55555E" stroke-width="2"/><rect x="33" y="31" width="104" height="66" rx="4" fill="#16283C"/><circle cx="118" cy="46" r="9" fill="#F2C14E"/><path d="M33 97 L66 66 L92 84 L112 64 L137 97 Z" fill="#2E5E4E"/>' },
+  { name:'バッテリー', desc:'NP-FW50（リチウムイオン）。グリップ下部に入る。撮影枚数の目安は液晶使用で約410枚。予備があると安心。',
+    svg:'<rect x="56" y="26" width="58" height="76" rx="7" fill="#1F2937" stroke="#55555E" stroke-width="2"/><rect x="56" y="40" width="58" height="12" fill="#FF6B00"/><text x="85" y="78" fill="#F5F5F7" font-size="11" font-weight="700" text-anchor="middle">NP-FW50</text>', dx:-44, dy:30 },
+  { name:'SDカード', desc:'写真・動画の記録メディア。バッテリーと並んで底面の蓋の中。RAW+JPEGや4K動画では高速なカードが安心。',
+    svg:'<path d="M62 28 H96 L108 42 V100 H62 Z" fill="#111114" stroke="#55555E" stroke-width="2"/><rect x="70" y="52" width="30" height="34" rx="3" fill="#26262A"/><text x="85" y="73" fill="#F5F5F7" font-size="12" font-weight="800" text-anchor="middle">SD</text>', dx:44, dy:30 }
+];
+const exStage = document.getElementById('exStage');
+const exScene = document.getElementById('exScene');
+const exSlider = document.getElementById('exSlider');
+const exDetail = document.getElementById('exDetail');
+const exChips = document.getElementById('exChips');
+let exT = exSlider.value / 100, exRX = -16, exRY = -26;
+const layerEls = LAYERS.map((L, i) => {
+  const d = document.createElement('div');
+  d.className = 'ex-layer'; d.dataset.idx = i;
+  d.innerHTML = '<svg viewBox="0 0 170 128" aria-hidden="true">' + L.svg + '</svg>' +
+    '<span class="tag">' + (i + 1) + ' ' + esc(L.name) + '</span>';
+  exScene.appendChild(d);
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.idx = i;
+  b.innerHTML = '<span class="no">' + (i + 1) + '</span> ' + esc(L.name);
+  b.addEventListener('click', () => selectLayer(i));
+  exChips.appendChild(b);
+  return d;
+});
+function renderEx(){
+  const gap = 5 + exT * 31;
+  const n = LAYERS.length;
+  exScene.style.transform = 'rotateX(' + exRX + 'deg) rotateY(' + exRY + 'deg) scale(.94)';
+  layerEls.forEach((el, i) => {
+    const L = LAYERS[i];
+    const z = ((n - 1) / 2 - i) * gap;
+    const k = 0.2 + 0.8 * exT;
+    el.style.transform = 'translate3d(' + ((L.dx || 0) * k) + 'px,' + ((L.dy || 0) * k) + 'px,' + z + 'px)';
+    el.style.zIndex = n - i;
+  });
+}
+function selectLayer(i){
+  exDetail.innerHTML = '<h3><span class="no">' + (i + 1) + '.</span> ' + esc(LAYERS[i].name) + '</h3><p>' + esc(LAYERS[i].desc) + '</p>';
+  layerEls.forEach((el, j) => el.classList.toggle('active', j === i));
+  exChips.querySelectorAll('button').forEach((b, j) => b.classList.toggle('active', j === i));
+}
+exSlider.addEventListener('input', () => { exT = exSlider.value / 100; renderEx(); });
+function animateEx(to){
+  const from = exT, start = performance.now();
+  function step(now){
+    const p = Math.min(1, (now - start) / 650);
+    exT = from + (to - from) * (1 - Math.pow(1 - p, 3));
+    exSlider.value = Math.round(exT * 100);
+    renderEx();
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+document.getElementById('exAssemble').addEventListener('click', () => animateEx(0));
+document.getElementById('exExplode').addEventListener('click', () => animateEx(1));
+let drag = null;
+exStage.addEventListener('pointerdown', e => {
+  drag = { x:e.clientX, y:e.clientY, rx:exRX, ry:exRY, moved:0, target:e.target };
+  exStage.setPointerCapture(e.pointerId);
+});
+exStage.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+  exRY = Math.max(-62, Math.min(14, drag.ry + dx * 0.35));
+  exRX = Math.max(-48, Math.min(12, drag.rx - dy * 0.3));
+  renderEx();
+});
+exStage.addEventListener('pointerup', e => {
+  if(drag && drag.moved < 7){
+    const layer = drag.target.closest ? drag.target.closest('.ex-layer') : null;
+    if(layer) selectLayer(Number(layer.dataset.idx));
+  }
+  drag = null;
+});
+exStage.addEventListener('pointercancel', () => { drag = null; });
+renderEx();
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
