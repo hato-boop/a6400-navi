@@ -141,6 +141,29 @@ nav#tabbar button.active{color:var(--accent);}
 .chips button.active{background:var(--accent); color:var(--accent-text); border-color:var(--accent);}
 .chips button .no{color:var(--accent);}
 .chips button.active .no{color:var(--accent-text);}
+/* 雑学（分解図連動） */
+.trivia-box{margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);}
+.trivia-box h4{margin:0 0 8px; font-size:14px; color:var(--accent);}
+.trivia-item{display:flex; align-items:flex-start; gap:6px; margin-bottom:8px;}
+.trivia-item p{flex:1; font-size:14.5px; line-height:1.65;}
+.trivia-item .fav{flex:0 0 auto; width:44px; height:44px; margin:-8px -6px 0 0; background:none;
+  border:none; color:var(--muted); font-size:20px; line-height:1;}
+.trivia-item .fav.on{color:var(--accent);}
+.trivia-random{background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:14px 16px; margin-bottom:14px;}
+.trivia-random .tr-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.trivia-random .tr-head h3{margin:0; font-size:16px; flex:1;}
+.trivia-random .tr-count{color:var(--muted); font-size:12.5px; font-weight:700;}
+.trivia-random .tr-btn{background:var(--card2); color:var(--text); border:1px solid var(--border);
+  border-radius:10px; padding:11px 14px; font-size:14px; font-weight:700; min-height:46px;}
+.trivia-random .tr-card{margin-top:10px;}
+.trivia-random .tr-part{display:inline-block; background:var(--accent); color:var(--accent-text);
+  border-radius:999px; padding:3px 11px; font-size:12.5px; font-weight:800; margin-bottom:8px;}
+.trivia-random .tr-text{font-size:15.5px; line-height:1.7; margin:0 0 10px;}
+.trivia-random .tr-actions{display:flex; gap:8px; flex-wrap:wrap;}
+.trivia-random .tr-actions button{background:none; color:var(--text); border:1px solid var(--border);
+  border-radius:999px; padding:9px 14px; font-size:13.5px; font-weight:700; min-height:44px;}
+.trivia-random .tr-actions button.on{color:var(--accent); border-color:var(--accent);}
 details.op{background:var(--card); border:1px solid var(--border); border-radius:14px; margin-bottom:10px; overflow:hidden;}
 details.op summary{padding:16px; font-size:16px; font-weight:700; cursor:pointer; list-style:none; min-height:54px;}
 details.op summary::-webkit-details-marker{display:none;}
@@ -299,10 +322,25 @@ button,input,summary,.hot{touch-action:manipulation;}
       <button type="button" id="exExplode">分解</button>
     </div>
     <div class="part-detail" id="exDetail">
-      <h3>部品の役割</h3>
-      <p>分解図の部品、または下の一覧をタップしてください。スライダーで組み立て⇔分解を変えられます。</p>
+      <h3>部品の役割と雑学</h3>
+      <p>分解図の部品、または下の一覧をタップしてください。その部品の役割と雑学が表示されます。スライダーで組み立て⇔分解を変えられます。</p>
     </div>
     <div class="chips" id="exChips"></div>
+    <div class="trivia-random" id="triviaRandom">
+      <div class="tr-head">
+        <h3>🎲 α6400雑学</h3>
+        <span class="tr-count" id="triviaCount"></span>
+        <button type="button" class="tr-btn" id="triviaBtn">雑学をランダムに1つ</button>
+      </div>
+      <div class="tr-card" id="triviaCard" hidden>
+        <span class="tr-part" id="triviaPart"></span>
+        <p class="tr-text" id="triviaText"></p>
+        <div class="tr-actions">
+          <button type="button" id="triviaGo">分解図でこの部品を見る</button>
+          <button type="button" id="triviaFav" aria-pressed="false">☆ お気に入り</button>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 <nav id="tabbar" aria-label="メイン">
@@ -859,6 +897,81 @@ const LAYERS = [
   { name:'SDカード', desc:'写真・動画の記録メディア。バッテリーと並んで底面の蓋の中。RAW+JPEGや4K動画では高速なカードが安心。',
     svg:'<path d="M62 26 H96 L108 40 V102 H62 Z" fill="#111114" stroke="#55555E" stroke-width="2"/><path d="M68 32 h6 M78 32 h6 M88 32 h6" stroke="#C9A227" stroke-width="3"/><rect x="69" y="50" width="32" height="36" rx="3" fill="#26262A"/><text x="85" y="72" fill="#F5F5F7" font-size="12" font-weight="800" text-anchor="middle">SD</text><text x="85" y="96" fill="#9A9AA3" font-size="7" text-anchor="middle">UHS-I</text>', dx:44, dy:30 }
 ];
+/* 雑学：LAYERSと同じ順（部品ごとに3件） */
+const TRIVIA = [
+  [ /* レンズ */
+    'E PZ 16-50mmは沈胴式のパワーズーム。電源を切ると鏡筒が縮んで、α6400がポケットに収まる薄さになります。ズームはレバーでも、リングを回しても電動で動きます。',
+    '16-50mmは35mm判換算で約24-75mm相当。広角から中望遠まで1本でまかなえる、キットレンズの定番レンジです。',
+    'レンズ名の「OSS」は光学式手ブレ補正のこと。α6400のボディには手ブレ補正がないので、暗い場面ではこのレンズ側の補正が頼りになります。フィルター径はφ40.5mmと小さめです。'
+  ],
+  [ /* マウント */
+    'Eマウントは2010年のNEX-3／NEX-5から続く規格。フランジバック（マウント面からセンサーまでの距離）が18mmと短いため、マウントアダプターで他社や昔のレンズも付けやすくなっています。',
+    'α6400のマウントは金属製で、接点は10個。レンズの絞り・AF・手ブレ補正の信号と電力は、すべてここを通ります。',
+    'レンズを付けるときは白い指標ドット同士を合わせて回すだけ。電子接点が汚れるとAFや絞りが効かなくなることがあるので、接点は乾いた布でそっと拭く程度に留めましょう。'
+  ],
+  [ /* シャッター */
+    'α6400は「電子先幕シャッター」方式。シャッターの開き始めを電子的に行うことで、レリーズの遅れと振動が小さくなっています。',
+    '最高シャッター速度は1/4000秒、フラッシュ同調は1/160秒まで。明るい屋外で開放絞りを使いたいときは、NDフィルターがあると便利です。',
+    '「静音撮影」は完全な電子シャッターで無音になりますが、動く被写体や蛍光灯下ではローリングシャッター歪みや縞（フリッカー）が出ることがあります。'
+  ],
+  [ /* イメージセンサー */
+    'センサーはAPS-C（23.5×15.6mm）約2420万画素。フルサイズと比べると画角は約1.5倍に狭くなり、望遠側に強いのもこのサイズの特徴です。',
+    '像面位相差AFセンサーは425点、コントラストAFも425点。画面のほぼ全面（約84%）をカバーし、発売当時はAF速度0.02秒で「世界最速級」と発表されました。',
+    'リアルタイム瞳AFは人だけでなく動物の瞳にも対応。被写体を追い続けるリアルタイムトラッキングと組み合わせることで、野鳥やペットの撮影がぐっと楽になりました。'
+  ],
+  [ /* 基板・BIONZ X */
+    '画像処理エンジン「BIONZ X」は2013年の初代α7から続く名前。α6400では高速読み出しを助けるフロントエンドLSIと組み合わされ、連写やAF演算の速さを支えています。',
+    '4K動画は約6K相当の全画素読み出しから作るため、クロップなしで細部までシャープ。動画でも16mmレンズの画角がそのまま使えます。',
+    'S&Q（スロー＆クイックモーション）では、フルHDで最大120fpsのスローモーション撮影が可能。ISO感度は通常100〜32000、拡張で51200まで上げられます。'
+  ],
+  [ /* ボディ */
+    'α6400は2019年2月発売。α6000系の中で、180度チルト液晶と瞳AFの強化を売りにしたモデルで、上位のα6600とは手ブレ補正とバッテリー容量で住み分けています。',
+    '外装はマグネシウム合金で、防塵・防滴に配慮した作り。重さはバッテリーとカード込みで約403gと、持ち歩きやすい軽さです。',
+    '内蔵フラッシュはポップアップ式。指で後ろへ倒して天井バウンス風に使う裏技もありますが、無理な力はかけないよう注意が必要です。'
+  ],
+  [ /* EVF */
+    'EVFは0.39型・約236万ドットの有機EL。倍率は約1.07倍で、APS-C換算では約0.71倍相当の見え方になります。',
+    '表示フレームレートは「画質優先（60fps）」と「表示速度優先（120fps）」を切り替え可能。動く被写体を追うときは表示速度優先が向いています。',
+    '電子式なので、露出やホワイトバランスの仕上がりを撮影前にそのまま確認できるのが強み。アイセンサーで液晶と自動で切り替わります。'
+  ],
+  [ /* チルト液晶 */
+    '液晶は3.0型・約92万ドットで、上へ180度、下へ74度傾きます。180度は自撮りやVlog撮影を意識したもので、この世代のα6000系から採用されました。',
+    'タッチパネルで、タッチした位置にピントを合わせる「タッチフォーカス」や、EVFを覗きながら指でAF枠を動かす「タッチパッド」操作ができます。',
+    'メニュー操作は基本的にボタンとホイールで行う設計。液晶は明るい屋外では見づらくなるので、そんなときはEVFに切り替えるのが確実です。'
+  ],
+  [ /* バッテリー */
+    'NP-FW50は2010年のNEX時代から長く使われているバッテリー。予備や互換品が手に入りやすいのが利点です。α6600以降は大容量のNP-FZ100に移行しましたが、α6400は小型軽量を優先してFW50を採用しています。',
+    '撮影枚数の目安は液晶使用で約410枚、EVF使用で約360枚（CIPA規格）。長時間の撮影や動画では予備を1つ持つのが安心です。',
+    'microUSB端子からUSB充電と給電が可能。モバイルバッテリーをつないだまま撮影もできるので、旅先では充電器代わりにもなります。'
+  ],
+  [ /* SDカード */
+    'α6400のカードスロットはUHS-I対応で、UHS-IIには非対応。高速なカードを入れても速度はUHS-Iの上限までになります。',
+    '4K動画の100Mbps記録には、UHS-IのU3／V30以上のカードが推奨されています。カード選びは容量だけでなく速度表記も確認しましょう。',
+    'スロットは1つで、バッテリーと並んで底面の蓋の中。RAWは非圧縮と圧縮を選べ、RAW+JPEGの同時記録もできます。'
+  ]
+];
+const TRIVIA_TOTAL = TRIVIA.reduce((a, t) => a + t.length, 0);
+function loadIdSet(key){
+  const v = store.get(key, []);
+  const s = new Set();
+  if(Array.isArray(v)) v.forEach(id => {
+    if(typeof id !== 'string') return;
+    const m = /^(\d+)-(\d+)$/.exec(id);
+    if(m && TRIVIA[Number(m[1])] && TRIVIA[Number(m[1])][Number(m[2])] !== undefined) s.add(id);
+  });
+  return s;
+}
+const triviaRead = loadIdSet('triviaRead');
+const triviaFav = loadIdSet('triviaFav');
+function saveTrivia(){
+  store.set('triviaRead', Array.from(triviaRead));
+  store.set('triviaFav', Array.from(triviaFav));
+  updateTriviaCount();
+}
+function updateTriviaCount(){
+  const el = document.getElementById('triviaCount');
+  if(el) el.textContent = '読んだ雑学 ' + triviaRead.size + ' / ' + TRIVIA_TOTAL;
+}
 const exStage = document.getElementById('exStage');
 const exScene = document.getElementById('exScene');
 const exSlider = document.getElementById('exSlider');
@@ -911,15 +1024,91 @@ function renderEx(){
     el.style.opacity = String(Math.round(op * 100) / 100);
   });
 }
+function triviaHtml(i){
+  return '<div class="trivia-box"><h4>💡 ' + esc(LAYERS[i].name) + 'の雑学</h4>' +
+    TRIVIA[i].map((t, j) => {
+      const id = i + '-' + j, fav = triviaFav.has(id);
+      return '<div class="trivia-item"><p>' + esc(t) + '</p>' +
+        '<button type="button" class="fav' + (fav ? ' on' : '') + '" data-fav="' + id + '"' +
+        ' aria-pressed="' + fav + '" aria-label="この雑学をお気に入り' + (fav ? 'から外す' : 'に追加') + '">' +
+        (fav ? '★' : '☆') + '</button></div>';
+    }).join('') + '</div>';
+}
 function selectLayer(i, fromChip){
   exSel = i;
-  exDetail.innerHTML = '<h3><span class="no">' + (i + 1) + '.</span> ' + esc(LAYERS[i].name) + '</h3><p>' + esc(LAYERS[i].desc) + '</p>';
+  TRIVIA[i].forEach((t, j) => triviaRead.add(i + '-' + j));
+  saveTrivia();
+  exDetail.innerHTML = '<h3><span class="no">' + (i + 1) + '.</span> ' + esc(LAYERS[i].name) + '</h3><p>' + esc(LAYERS[i].desc) + '</p>' + triviaHtml(i);
   layerEls.forEach((el, j) => el.classList.toggle('active', j === i));
   exChips.querySelectorAll('button').forEach((b, j) => b.classList.toggle('active', j === i));
   renderEx();
   if(fromChip) exDetail.scrollIntoView({ block:'nearest', behavior:'smooth' });
 }
 exSlider.addEventListener('input', () => { exT = exSlider.value / 100; store.set('exT', exT); renderEx(); });
+/* 雑学：お気に入り切替（説明カード内）とランダム表示 */
+function toggleFav(id){
+  if(triviaFav.has(id)) triviaFav.delete(id); else triviaFav.add(id);
+  saveTrivia();
+  return triviaFav.has(id);
+}
+exDetail.addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('[data-fav]') : null;
+  if(!b) return;
+  const on = toggleFav(b.dataset.fav);
+  b.classList.toggle('on', on);
+  b.textContent = on ? '★' : '☆';
+  b.setAttribute('aria-pressed', String(on));
+  syncTriviaFavBtn();
+});
+let triviaCur = null; /* {i, j} */
+const triviaCard = document.getElementById('triviaCard');
+const triviaFavBtn = document.getElementById('triviaFav');
+function syncTriviaFavBtn(){
+  if(!triviaCur) return;
+  const on = triviaFav.has(triviaCur.i + '-' + triviaCur.j);
+  triviaFavBtn.classList.toggle('on', on);
+  triviaFavBtn.textContent = on ? '★ お気に入り' : '☆ お気に入り';
+  triviaFavBtn.setAttribute('aria-pressed', String(on));
+}
+function showRandomTrivia(){
+  const unread = [], all = [];
+  TRIVIA.forEach((list, i) => list.forEach((t, j) => {
+    all.push({ i, j });
+    if(!triviaRead.has(i + '-' + j)) unread.push({ i, j });
+  }));
+  let pool = unread.length ? unread : all;
+  if(pool.length > 1 && triviaCur)
+    pool = pool.filter(p => !(p.i === triviaCur.i && p.j === triviaCur.j));
+  triviaCur = pool[Math.floor(Math.random() * pool.length)];
+  triviaRead.add(triviaCur.i + '-' + triviaCur.j);
+  saveTrivia();
+  document.getElementById('triviaPart').textContent =
+    (triviaCur.i + 1) + ' ' + LAYERS[triviaCur.i].name + 'の雑学';
+  document.getElementById('triviaText').textContent = TRIVIA[triviaCur.i][triviaCur.j];
+  triviaCard.hidden = false;
+  syncTriviaFavBtn();
+}
+document.getElementById('triviaBtn').addEventListener('click', showRandomTrivia);
+document.getElementById('triviaGo').addEventListener('click', () => {
+  if(!triviaCur) return;
+  selectLayer(triviaCur.i);
+  exStage.scrollIntoView({ block:'center', behavior:'smooth' });
+});
+triviaFavBtn.addEventListener('click', () => {
+  if(!triviaCur) return;
+  toggleFav(triviaCur.i + '-' + triviaCur.j);
+  syncTriviaFavBtn();
+  if(exSel === triviaCur.i){ /* 説明カード側の星も合わせる */
+    const b = exDetail.querySelector('[data-fav="' + triviaCur.i + '-' + triviaCur.j + '"]');
+    if(b){
+      const on = triviaFav.has(triviaCur.i + '-' + triviaCur.j);
+      b.classList.toggle('on', on);
+      b.textContent = on ? '★' : '☆';
+      b.setAttribute('aria-pressed', String(on));
+    }
+  }
+});
+updateTriviaCount();
 let exAnim = 0;
 function animateEx(to){
   const token = ++exAnim;
